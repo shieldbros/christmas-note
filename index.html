@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A Little Christmas Letter</title>
+  <title>For You — A Christmas Letter</title>
   <style>
     :root {
-      --bg: #111827;
-      --card: rgba(255, 255, 255, 0.95);
-      --text: #1f2937;
-      --muted: #6b7280;
-      --accent: #b91c1c;
-      --border: #e5e7eb;
-      --soft: #f9fafb;
+      --bg-night: #1d0e13;
+      --env-back: #c8ad8d;
+      --env-pocket: #e6d2b5;
+      --env-side: #dcc4a3;
+      --env-flap: #ecd9be;
+      --paper: #fffdf8;
+      --text: #2c1e1a;
+      --muted: #6e5a53;
+      --accent: #9e1b24;
+      --border: #e5d7c3;
     }
 
     * {
@@ -23,49 +26,216 @@
 
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: Georgia, "Times New Roman", serif;
-      background-color: var(--bg);
-      background-image: url("snow.gif");
-      background-size: cover;
-      background-position: center;
+      background-color: var(--bg-night);
       color: var(--text);
       display: grid;
       place-items: center;
-      padding: 1.5rem;
+      padding: 1.25rem;
+      overflow-x: hidden;
     }
 
-    .card {
+    /* --- ENVELOPE STAGE --- */
+    .envelope-stage {
       width: 100%;
-      max-width: 560px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2rem;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    .envelope-stage.hidden {
+      display: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 2.75;
+      border-radius: 6px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Layer 0: Inside back of envelope */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: var(--env-back);
+      border-radius: 6px;
+      z-index: 0;
+    }
+
+    /* Layer 2: Folded paper preview tucked inside */
+    .envelope-letter-preview {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 10%;
+      bottom: 8%;
+      background: var(--paper);
+      border-radius: 4px;
+      padding: 1.1rem;
       text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 2;
+      /* On close: slide back down immediately */
+      transition: transform 0.45s ease 0s;
+    }
+
+    .preview-tag {
+      font-family: system-ui, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .preview-title {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    /* Layer 3: Front folded pocket (left, right, bottom triangles) */
+    .envelope-sides {
+      position: absolute;
+      inset: 0;
+      background: var(--env-side);
+      clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 6px;
+      z-index: 3;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      background: var(--env-pocket);
+      clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+      border-radius: 0 0 6px 6px;
+      z-index: 3;
+    }
+
+    /* Layer 4: Top 3D animated flap */
+    .flap-top {
+      position: absolute;
+      inset: 0;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      border-radius: 6px 6px 0 0;
+      transform-origin: top center;
+      z-index: 4;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.14));
+      /* On close: wait for paper to slide down first */
+      transition: transform 0.55s ease 0.35s, z-index 0s linear 0.55s;
+    }
+
+    /* Layer 5: Clickable SVG Wax Seal */
+    .wax-seal-btn {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 74px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      z-index: 5;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+      animation: gentle-pulse 2.4s ease-in-out infinite;
+      /* On close: reappear after flap shuts */
+      transition: opacity 0.3s ease 0.72s, transform 0.3s ease 0.72s;
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    @keyframes gentle-pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    .seal-caption {
+      margin-top: 1.25rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 245, 235, 0.7);
+    }
+
+    /* --- OPENING ANIMATION STATES --- */
+    .envelope-stage.opening .wax-seal-btn {
+      animation: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      pointer-events: none;
+      transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
+    }
+
+    .envelope-stage.opening .flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+      transition: transform 0.55s ease 0.15s, z-index 0s linear 0.38s;
+    }
+
+    .envelope-stage.opening .envelope-letter-preview {
+      transform: translateY(-56%);
+      transition: transform 0.5s ease 0.45s;
+    }
+
+    /* --- FULL OPENED LETTER CARD --- */
+    .letter-card {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 1.5rem;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+      animation: card-rise 0.45s ease forwards;
+    }
+
+    .letter-card.visible {
+      display: block;
+    }
+
+    @keyframes card-rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 1.25rem;
     }
 
     .tag {
       font-family: system-ui, sans-serif;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--accent);
       font-weight: 700;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.4rem;
     }
 
     h1 {
-      font-size: 1.75rem;
-      margin-bottom: 0.75rem;
-    }
-
-    p {
-      color: var(--muted);
-      font-family: system-ui, sans-serif;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
+      font-size: 1.55rem;
+      margin-bottom: 0.9rem;
     }
 
     .btn {
@@ -74,40 +244,32 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 0.75rem 1.35rem;
-      font-size: 0.95rem;
+      padding: 0.7rem 1.25rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .btn:hover {
-      opacity: 0.92;
-    }
-
-    .letter-panel {
-      display: none;
-      text-align: left;
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .letter-panel.open {
-      display: block;
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.5rem 1rem;
+      font-size: 0.82rem;
     }
 
     .letter-body {
-      background: var(--soft);
+      background: #faf5ec;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 1.25rem;
       margin-bottom: 1.25rem;
     }
 
     .letter-body p {
-      font-family: Georgia, "Times New Roman", serif;
-      color: var(--text);
       font-size: 1rem;
+      line-height: 1.65;
       margin-bottom: 0.85rem;
     }
 
@@ -127,10 +289,11 @@
       margin-bottom: 0.35rem;
     }
 
+    /* 16px (1rem) prevents iOS Safari from auto-zooming when she taps to type */
     input, textarea {
       width: 100%;
       font-family: system-ui, sans-serif;
-      font-size: 0.92rem;
+      font-size: 1rem;
       padding: 0.65rem 0.8rem;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -139,7 +302,7 @@
     }
 
     textarea {
-      min-height: 80px;
+      min-height: 84px;
       resize: vertical;
     }
 
@@ -148,87 +311,91 @@
       font-size: 0.85rem;
       color: var(--muted);
       margin-top: 0.75rem;
-      margin-bottom: 0;
-    }
-
-    .notes-list {
-      margin-top: 1.25rem;
-    }
-
-    .notes-list h2 {
-      font-family: system-ui, sans-serif;
-      font-size: 0.95rem;
-      margin-bottom: 0.65rem;
-    }
-
-    .note-item {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem 0.9rem;
-      margin-bottom: 0.6rem;
-      font-family: system-ui, sans-serif;
-      font-size: 0.88rem;
-    }
-
-    .note-author {
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 0.2rem;
-    }
-
-    .note-text {
-      color: var(--muted);
-      margin: 0;
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="tag">Merry Christmas</div>
-    <h1>A Little Christmas Letter</h1>
-    <p>
-      Click below to open the note and start the holiday music.
-    </p>
+  <audio id="bg-song" loop preload="auto" src="song.mp3"></audio>
 
-    <audio id="bg-song" loop preload="auto" src="song.mp3"></audio>
+  <!-- STATE 1: Sealed Interactive Envelope -->
+  <div id="envelope-stage" class="envelope-stage">
+    <div class="envelope">
+      <div class="envelope-back"></div>
 
-    <button id="open-letter-btn" class="btn" type="button">
-      Open Letter
-    </button>
-
-    <section id="letter-panel" class="letter-panel" aria-live="polite">
-      <div class="letter-body">
-        <p>Dear friend,</p>
-        <p>
-          Wishing you a warm, calm, and joyful Christmas season filled with good moments,
-          kindness, and everything that makes you smile.
-        </p>
-        <p>With warmth,<br />Yours truly</p>
+      <div class="envelope-letter-preview">
+        <div class="preview-tag">Merry Christmas</div>
+        <div class="preview-title">For My Favorite Person</div>
       </div>
 
-      <form id="note-form">
-        <div class="form-group">
-          <label for="visitor-name">Your Name</label>
-          <input id="visitor-name" type="text" placeholder="e.g. Alex" required />
-        </div>
+      <div class="envelope-sides"></div>
+      <div class="envelope-bottom"></div>
+      <div class="flap-top"></div>
 
-        <div class="form-group">
-          <label for="reply-message">Leave a Christmas Reply</label>
-          <textarea id="reply-message" placeholder="Write a little note back..." required></textarea>
-        </div>
+      <!-- Clickable Inline SVG Crimson & Gold Wax Seal -->
+      <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Tap wax seal to open letter">
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="waxGrad" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#d92b38" />
+              <stop offset="55%" stop-color="#9e1420" />
+              <stop offset="100%" stop-color="#5e0810" />
+            </radialGradient>
+          </defs>
+          <!-- Organic melted outer wax shape -->
+          <path
+            d="M50 5 C61 3, 73 9, 81 17 C90 25, 96 37, 95 49 C94 62, 91 74, 82 83 C73 91, 61 96, 49 95 C36 94, 24 91, 16 82 C8 73, 4 61, 5 49 C6 37, 10 24, 19 16 C28 8, 39 7, 50 5 Z"
+            fill="url(#waxGrad)"
+          />
+          <!-- Embossed inner stamp ring -->
+          <circle cx="50" cy="50" r="31" fill="none" stroke="#f3d299" stroke-opacity="0.55" stroke-width="2" />
+          <circle cx="50" cy="50" r="27" fill="none" stroke="#4a040a" stroke-opacity="0.45" stroke-width="1.5" />
+          <!-- Embossed heart crest -->
+          <path
+            d="M50 64 C50 64, 34 53, 34 42.5 C34 37.5, 38 34, 42.5 34 C45.8 34, 48.5 35.8, 50 38.5 C51.5 35.8, 54.2 34, 57.5 34 C62 34, 66 37.5, 66 42.5 C66 53, 50 64, 50 64 Z"
+            fill="#f5d9a6"
+            fill-opacity="0.9"
+          />
+        </svg>
+      </button>
+    </div>
 
-        <button class="btn" type="submit">Save Reply to Cloud</button>
-        <p id="form-status" class="status"></p>
-      </form>
+    <p class="seal-caption">Tap the wax seal</p>
+  </div>
 
-      <div class="notes-list">
-        <h2>Saved Notes</h2>
-        <div id="notes-container">
-          <p class="status">Loading saved notes...</p>
-        </div>
+  <!-- STATE 2: Full Opened Letter & Private Cloud Reply -->
+  <main id="letter-card" class="letter-card" aria-live="polite">
+    <div class="card-header">
+      <div class="tag">Merry Christmas</div>
+      <h1>A Little Christmas Letter</h1>
+      <button id="close-letter-btn" class="btn btn-outline" type="button">
+        Close the Letter
+      </button>
+    </div>
+
+    <div class="letter-body">
+      <p>My love,</p>
+      <p>
+        Wishing you the warmest, coziest Christmas filled with peace, laughter,
+        and every little thing that makes your heart happy. Thank you for making
+        every season brighter just by being in it.
+      </p>
+      <p>With all my love,<br />Yours always</p>
+    </div>
+
+    <form id="note-form">
+      <div class="form-group">
+        <label for="visitor-name">Your Name</label>
+        <input id="visitor-name" type="text" placeholder="Your name..." required />
       </div>
-    </section>
+
+      <div class="form-group">
+        <label for="reply-message">Leave a Christmas Reply</label>
+        <textarea id="reply-message" placeholder="Write a little note back..." required></textarea>
+      </div>
+
+      <button class="btn" type="submit">Reply</button>
+      <p id="form-status" class="status"></p>
+    </form>
   </main>
 
   <script>
@@ -236,91 +403,73 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfAmZPKyEeTY2x4aa8KecA_GT74Y1Db";
     const TABLE_ENDPOINT = `${SUPABASE_URL}/rest/v1/letter_notes`;
 
-    const openBtn = document.getElementById("open-letter-btn");
-    const letterPanel = document.getElementById("letter-panel");
+    const envelopeStage = document.getElementById("envelope-stage");
+    const waxSealBtn = document.getElementById("wax-seal-btn");
+    const letterCard = document.getElementById("letter-card");
+    const closeLetterBtn = document.getElementById("close-letter-btn");
     const song = document.getElementById("bg-song");
+
     const noteForm = document.getElementById("note-form");
     const nameInput = document.getElementById("visitor-name");
     const messageInput = document.getElementById("reply-message");
     const formStatus = document.getElementById("form-status");
-    const notesContainer = document.getElementById("notes-container");
 
-    const headers = {
-      "apikey": SUPABASE_PUBLISHABLE_KEY,
-      "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-      "Content-Type": "application/json"
-    };
+    let isAnimating = false;
 
-    async function loadNotes() {
-      try {
-        const res = await fetch(`${TABLE_ENDPOINT}?select=*&order=id.desc`, {
-          headers: {
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-          }
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const rows = await res.json();
-        if (!rows.length) {
-          notesContainer.innerHTML = `<p class="status">No replies saved yet. Be the first!</p>`;
-          return;
-        }
-
-        notesContainer.innerHTML = rows
-          .map((row) => {
-            const safeName = escapeHtml(row.visitor_name || "Anonymous");
-            const safeMsg = escapeHtml(row.reply_message || "");
-            return `
-              <div class="note-item">
-                <div class="note-author">${safeName}</div>
-                <p class="note-text">${safeMsg}</p>
-              </div>
-            `;
-          })
-          .join("");
-      } catch (err) {
-        notesContainer.innerHTML = `<p class="status">Could not load notes (${err.message}). Check column names or RLS policies.</p>`;
-      }
-    }
-
-    function escapeHtml(str) {
-      return str
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    openBtn.addEventListener("click", async () => {
-      letterPanel.classList.add("open");
-      openBtn.textContent = "Letter Opened";
-      loadNotes();
+    // Open Envelope Sequence
+    waxSealBtn.addEventListener("click", async () => {
+      if (isAnimating) return;
+      isAnimating = true;
 
       try {
         await song.play();
       } catch (err) {
-        // Ignore if audio playback has any browser restriction
+        // Ignore audio block if any
       }
+
+      envelopeStage.classList.add("opening");
+
+      setTimeout(() => {
+        envelopeStage.classList.add("hidden");
+        letterCard.classList.add("visible");
+        isAnimating = false;
+      }, 1000);
     });
 
+    // Close Envelope Sequence (Reverse Choreography)
+    closeLetterBtn.addEventListener("click", () => {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      letterCard.classList.remove("visible");
+      envelopeStage.classList.remove("hidden");
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          envelopeStage.classList.remove("opening");
+          setTimeout(() => {
+            isAnimating = false;
+          }, 1050);
+        });
+      });
+    });
+
+    // Private Reply -> Supabase Only
     noteForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const visitor_name = nameInput.value.trim();
       const reply_message = messageInput.value.trim();
       if (!visitor_name || !reply_message) return;
 
-      formStatus.textContent = "Saving to Supabase...";
+      formStatus.textContent = "Sending reply...";
 
       try {
         const res = await fetch(TABLE_ENDPOINT, {
           method: "POST",
           headers: {
-            ...headers,
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Content-Type": "application/json",
             "Prefer": "return=representation"
           },
           body: JSON.stringify([{ visitor_name, reply_message }])
@@ -333,10 +482,9 @@
 
         nameInput.value = "";
         messageInput.value = "";
-        formStatus.textContent = "Saved! Your note is now stored in the cloud.";
-        await loadNotes();
+        formStatus.textContent = "Reply sent! ❤️";
       } catch (err) {
-        formStatus.textContent = `Save failed (${err.message}). Check your column names in letter_notes.`;
+        formStatus.textContent = `Could not send reply (${err.message}).`;
       }
     });
   </script>
