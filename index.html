@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Letter — Default Skeleton</title>
+  <style>
+    :root {
+      --bg: #111827;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #b91c1c;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--bg);
+      background-image: url("snow.gif");
+      background-size: cover;
+      background-position: center;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .tag {
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    p {
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      font-family: system-ui, sans-serif;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.35rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .status {
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 1rem;
+      margin-bottom: 0;
+      min-height: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="tag">Holiday Note · Step 1 Skeleton</div>
+    <h1>A Little Christmas Letter</h1>
+    <p>
+      Default state ready. Soon this card will unlock step-by-step on click,
+      reveal your full letter, and save across devices.
+    </p>
+
+    <!-- Hidden audio element: no "controls" bar shown on screen -->
+    <audio id="bg-song" loop preload="auto" src="song.mp3"></audio>
+
+    <button id="open-letter-btn" class="btn" type="button">
+      Open Letter (Coming Next)
+    </button>
+
+    <p id="status-msg" class="status"></p>
+  </main>
+
+  <script>
+    const openBtn = document.getElementById("open-letter-btn");
+    const song = document.getElementById("bg-song");
+    const statusMsg = document.getElementById("status-msg");
+
+    openBtn.addEventListener("click", async () => {
+      try {
+        await song.play();
+        statusMsg.textContent = "♪ Music playing — full letter steps coming in the next milestones.";
+      } catch (err) {
+        statusMsg.textContent = "Couldn't start audio yet — check that song.mp3 is in the folder.";
+      }
+    });
+  </script>
+</body>
+</html>
