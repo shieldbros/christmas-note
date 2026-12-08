@@ -821,4 +821,443 @@
       <svg class="envelope-pocket" viewBox="0 0 400 275" preserveAspectRatio="none" aria-hidden="true">
         <polygon points="0,0 200,144 0,275" fill="#d9c09e" stroke="#c5a983" stroke-width="1" />
         <polygon points="400,0 200,144 400,275" fill="#d2b793" stroke="#c5a983" stroke-width="1" />
-        <polygon points="
+        <polygon points="0,275 200,126 400,275" fill="#e4cda9" stroke="#caa982" stroke-width="1.2" />
+      </svg>
+
+      <div class="flap-top" aria-hidden="true">
+        <svg viewBox="0 0 400 275" preserveAspectRatio="none">
+          <polygon points="0,0 200,160 400,0" fill="#ebd6b7" stroke="#cfb28c" stroke-width="1.4" />
+        </svg>
+      </div>
+
+      <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Open letter">
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="waxGrad" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#d92b38" />
+              <stop offset="55%" stop-color="#9e1420" />
+              <stop offset="100%" stop-color="#5e0810" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M50 5 C61 3, 73 9, 81 17 C90 25, 96 37, 95 49 C94 62, 91 74, 82 83 C73 91, 61 96, 49 95 C36 94, 24 91, 16 82 C8 73, 4 61, 5 49 C6 37, 10 24, 19 16 C28 8, 39 7, 50 5 Z"
+            fill="url(#waxGrad)"
+          />
+          <circle cx="50" cy="50" r="31" fill="none" stroke="#f3d299" stroke-opacity="0.55" stroke-width="2" />
+          <circle cx="50" cy="50" r="27" fill="none" stroke="#4a040a" stroke-opacity="0.45" stroke-width="1.5" />
+          <path
+            d="M50 64 C50 64, 34 53, 34 42.5 C34 37.5, 38 34, 42.5 34 C45.8 34, 48.5 35.8, 50 38.5 C51.5 35.8, 54.2 34, 57.5 34 C62 34, 66 37.5, 66 42.5 C66 53, 50 64, 50 64 Z"
+            fill="#f5d9a6"
+            fill-opacity="0.9"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- LAYER 10B: 2-PAGE STACKED SCRAPBOOK LETTER -->
+  <div id="letter-stack" class="letter-stack" aria-live="polite">
+    <div id="peeking-sheet" class="peeking-sheet vintage-paper-grain" title="Turn page">
+      <span class="peeking-heart">♡</span>
+    </div>
+
+    <main id="letter-card" class="letter-card vintage-paper-grain">
+      <div class="top-bar">
+        <span id="page-indicator" class="page-indicator">Page 1 of 2</span>
+        <button id="close-letter-btn" class="btn btn-outline" type="button">
+          Close the Letter
+        </button>
+      </div>
+
+      <!-- PAGE 1: Header + photo1.jpg (right) + photo2.jpg (left) -->
+      <section id="page-1" class="letter-page active">
+        <header class="paper-header">
+          <svg class="doodle-heart heart-tl" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
+          </svg>
+
+          <div class="script-name">My Love</div>
+          <div class="script-subtitle">you are my favorite Christmas gift</div>
+
+          <svg class="doodle-heart heart-tr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
+          </svg>
+        </header>
+
+        <div class="scrapbook-row">
+          <p class="handwritten-note">
+            Placeholder paragraph 1 — write about one of your favorite memories together
+            and how much brighter she makes your days. ♡
+          </p>
+          <div class="paper-polaroid tilt-right">
+            <div class="photo-frame">
+              <img src="photo1.jpg" alt="Our memory 1" decoding="async" />
+            </div>
+          </div>
+        </div>
+
+        <div class="scrapbook-row photo-left">
+          <div class="paper-polaroid tilt-left">
+            <div class="photo-frame">
+              <img src="photo2.jpg" alt="Our memory 2" decoding="async" />
+            </div>
+          </div>
+          <p class="handwritten-note">
+            Placeholder paragraph 2 — write about every little laugh, adventure,
+            and why falling in love with her feels warmer every day. ♡
+          </p>
+        </div>
+
+        <div class="page-footer end">
+          <button id="next-page-btn" class="btn" type="button">
+            Next Page →
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 2: No Title Header | Paragraph 3 + photo3.jpg (on right) | Centered Final Paragraph | Reply Box -->
+      <section id="page-2" class="letter-page">
+        <div class="scrapbook-row">
+          <p class="handwritten-note">
+            Placeholder paragraph 3 — write another sweet moment or Christmas wish
+            that pairs right next to your third photo together. ♡
+          </p>
+          <div class="paper-polaroid tilt-right">
+            <div class="photo-frame">
+              <img src="photo3.jpg" alt="Our memory 3" decoding="async" />
+            </div>
+          </div>
+        </div>
+
+        <p class="handwritten-note final-centered">
+          Placeholder paragraph final — Merry Christmas, my love. Thank you for being
+          the best partner anyone could ever wish for.<br />
+          Forever yours ♡
+        </p>
+
+        <form id="note-form" class="reply-box">
+          <div class="form-group">
+            <label for="reply-message">Leave a reply</label>
+            <textarea id="reply-message" placeholder="write something you want to say to me 😊" required></textarea>
+          </div>
+
+          <div class="page-footer">
+            <button id="prev-page-btn" class="btn btn-outline" type="button">
+              ← Previous Page
+            </button>
+            <button class="btn" type="submit">Reply</button>
+          </div>
+          <p id="form-status" class="status"></p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      /* --- 0. CLEAN IMAGE FALLBACK (NO BROKEN BLUE ICONS) --- */
+      document.querySelectorAll(".photo-frame img").forEach((img) => {
+        const markMissing = () => img.parentElement.classList.add("missing");
+        const markLoaded = () => img.parentElement.classList.remove("missing");
+        img.addEventListener("error", markMissing);
+        img.addEventListener("load", markLoaded);
+        if (img.complete && img.naturalWidth === 0) {
+          markMissing();
+        }
+      });
+
+      /* --- 1. ORGANIC RANDOMIZED THREAD HEIGHTS, POSITIONS & SPINS --- */
+      function randBetween(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function randomizeHangingThreads() {
+        const isMobile = window.innerWidth <= 600;
+        const items = document.querySelectorAll(".hanging-item");
+
+        // Base horizontal anchors across the screen (organic jitter added below)
+        const desktopAnchors = [8, 21, 34, 50, 66, 79, 92];
+        const mobileAnchors  = [11, 28, 0, 50, 0, 72, 89]; // slots 2 & 4 hidden on mobile
+
+        // Shuffled organic height tiers (vh) so adjacent threads NEVER match or mirror symmetrically
+        const sideHeightBands = isMobile
+          ? shuffleArray([
+              [5, 11],
+              [14, 21],
+              [62, 70],
+              [24, 31]
+            ])
+          : shuffleArray([
+              [5, 11],
+              [16, 24],
+              [28, 37],
+              [42, 52],
+              [56, 66],
+              [11, 18]
+            ]);
+
+        let bandIdx = 0;
+
+        items.forEach((item, index) => {
+          const thread = item.querySelector(".thread");
+          const polaroid = item.querySelector(".hanging-polaroid");
+
+          if (isMobile && item.classList.contains("hide-mobile")) {
+            return;
+          }
+
+          // Slight horizontal organic jitter so columns don't feel grid-locked
+          const baseLeft = isMobile ? mobileAnchors[index] : desktopAnchors[index];
+          const jitterX = randBetween(-2.2, 2.2);
+          item.style.left = Math.min(93, Math.max(7, baseLeft + jitterX)).toFixed(2) + "%";
+
+          // Center thread (slot 3, ~50% X) avoids stopping directly behind the envelope wax seal
+          let threadVh;
+          if (index === 3) {
+            if (isMobile) {
+              threadVh = Math.random() < 0.55 ? randBetween(4, 11) : randBetween(68, 75);
+            } else {
+              threadVh = Math.random() < 0.45 ? randBetween(4, 10) : randBetween(64, 73);
+            }
+          } else {
+            const band = sideHeightBands[bandIdx % sideHeightBands.length];
+            bandIdx++;
+            threadVh = randBetween(band[0], band[1]);
+          }
+
+          thread.style.height = threadVh.toFixed(1) + "vh";
+
+          // Randomize sway speed & phase
+          const swayDur = randBetween(6.0, 9.2).toFixed(2);
+          const swayDelay = (-randBetween(0, 9.0)).toFixed(2);
+          item.style.animationDuration = swayDur + "s";
+          item.style.animationDelay = swayDelay + "s";
+
+          // Randomize 3D full-rotation speed, starting angle phase & spin direction
+          const spinDur = randBetween(10.5, 17.0).toFixed(2);
+          const spinDelay = (-randBetween(0, 17.0)).toFixed(2);
+          polaroid.style.animationDuration = spinDur + "s";
+          polaroid.style.animationDelay = spinDelay + "s";
+          polaroid.style.animationDirection = Math.random() < 0.5 ? "normal" : "reverse";
+        });
+      }
+
+      randomizeHangingThreads();
+
+      // Only re-layout threads if switching between mobile <-> desktop width (ignores mobile URL bar height jitter)
+      let wasMobile = window.innerWidth <= 600;
+      window.addEventListener("resize", () => {
+        const nowMobile = window.innerWidth <= 600;
+        if (nowMobile !== wasMobile) {
+          wasMobile = nowMobile;
+          randomizeHangingThreads();
+        }
+      });
+
+      /* --- 2. GENTLE 60FPS SNOWFALL --- */
+      try {
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        let width = 0;
+        let height = 0;
+        let flakes = [];
+
+        function resizeSnowCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function createFlakes() {
+          const count = width < 600 ? 50 : 95;
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.4 + 0.9,
+            speedY: Math.random() * 0.55 + 0.25,
+            swayAmp: Math.random() * 0.45 + 0.15,
+            swaySpeed: Math.random() * 0.018 + 0.006,
+            angle: Math.random() * Math.PI * 2,
+            opacity: Math.random() * 0.55 + 0.28
+          }));
+        }
+
+        function animateSnow() {
+          ctx.clearRect(0, 0, width, height);
+          for (const f of flakes) {
+            f.angle += f.swaySpeed;
+            f.y += f.speedY;
+            f.x += Math.sin(f.angle) * f.swayAmp;
+
+            if (f.y > height + 6) {
+              f.y = -6;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 6) f.x = -6;
+            if (f.x < -6) f.x = width + 6;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 248, 238, " + f.opacity + ")";
+            ctx.fill();
+          }
+          requestAnimationFrame(animateSnow);
+        }
+
+        resizeSnowCanvas();
+        createFlakes();
+        animateSnow();
+
+        let prevSnowWidth = window.innerWidth;
+        window.addEventListener("resize", () => {
+          resizeSnowCanvas();
+          if (Math.abs(window.innerWidth - prevSnowWidth) > 40) {
+            prevSnowWidth = window.innerWidth;
+            createFlakes();
+          }
+        });
+      } catch (snowErr) {
+        console.error("Snow error:", snowErr);
+      }
+
+      /* --- 3. ENVELOPE, 2-PAGE FLIP & SUPABASE --- */
+      const SUPABASE_URL = "https://yfjemwapilvramuvxplb.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfAmZPKyEeTY2x4aa8KecA_GT74Y1Db";
+      const TABLE_ENDPOINT = SUPABASE_URL + "/rest/v1/letter_notes";
+
+      const envelopeStage = document.getElementById("envelope-stage");
+      const waxSealBtn = document.getElementById("wax-seal-btn");
+      const letterStack = document.getElementById("letter-stack");
+      const letterCard = document.getElementById("letter-card");
+      const peekingSheet = document.getElementById("peeking-sheet");
+      const closeLetterBtn = document.getElementById("close-letter-btn");
+      const song = document.getElementById("bg-song");
+
+      const page1 = document.getElementById("page-1");
+      const page2 = document.getElementById("page-2");
+      const pageIndicator = document.getElementById("page-indicator");
+      const nextPageBtn = document.getElementById("next-page-btn");
+      const prevPageBtn = document.getElementById("prev-page-btn");
+
+      const noteForm = document.getElementById("note-form");
+      const messageInput = document.getElementById("reply-message");
+      const formStatus = document.getElementById("form-status");
+
+      let isAnimating = false;
+      let currentPage = 1;
+
+      function showPage(pageNumber) {
+        currentPage = pageNumber;
+        letterCard.classList.remove("flipping");
+        void letterCard.offsetWidth;
+        letterCard.classList.add("flipping");
+
+        if (pageNumber === 1) {
+          page1.classList.add("active");
+          page2.classList.remove("active");
+          pageIndicator.textContent = "Page 1 of 2";
+        } else {
+          page1.classList.remove("active");
+          page2.classList.add("active");
+          pageIndicator.textContent = "Page 2 of 2";
+        }
+
+        // Smooth scroll to top of card on smaller phones when flipping pages
+        if (window.innerWidth <= 600) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      nextPageBtn.addEventListener("click", () => showPage(2));
+      prevPageBtn.addEventListener("click", () => showPage(1));
+      peekingSheet.addEventListener("click", () => showPage(currentPage === 1 ? 2 : 1));
+
+      waxSealBtn.addEventListener("click", async () => {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        try {
+          await song.play();
+        } catch (err) {
+          // Ignore browser audio restriction if any
+        }
+
+        envelopeStage.classList.remove("idle");
+        envelopeStage.classList.add("opening");
+
+        setTimeout(() => {
+          showPage(1);
+          envelopeStage.classList.add("hidden");
+          letterStack.classList.add("visible");
+          document.body.classList.add("reading-letter");
+          isAnimating = false;
+        }, 1850);
+      });
+
+      closeLetterBtn.addEventListener("click", () => {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        document.body.classList.remove("reading-letter");
+        letterStack.classList.remove("visible");
+        envelopeStage.classList.remove("hidden");
+
+        void envelopeStage.offsetWidth;
+
+        requestAnimationFrame(() => {
+          envelopeStage.classList.remove("opening");
+          setTimeout(() => {
+            envelopeStage.classList.add("idle");
+            isAnimating = false;
+          }, 1900);
+        });
+      });
+
+      noteForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const reply_message = messageInput.value.trim();
+        if (!reply_message) return;
+
+        formStatus.textContent = "Sending reply...";
+
+        try {
+          const res = await fetch(TABLE_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify([{ visitor_name: "My Love", reply_message: reply_message }])
+          });
+
+          if (!res.ok) {
+            const details = await res.text();
+            throw new Error("HTTP " + res.status + ": " + details);
+          }
+
+          messageInput.value = "";
+          formStatus.textContent = "Reply sent! ❤️";
+        } catch (err) {
+          formStatus.textContent = "Could not send reply (" + err.message + ").";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
