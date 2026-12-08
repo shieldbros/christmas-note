@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Christmas Letter — Default Skeleton</title>
+  <title>A Little Christmas Letter</title>
   <style>
     :root {
       --bg: #111827;
-      --card: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.95);
       --text: #1f2937;
       --muted: #6b7280;
       --accent: #b91c1c;
       --border: #e5e7eb;
+      --soft: #f9fafb;
     }
 
     * {
@@ -35,7 +36,7 @@
 
     .card {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -64,7 +65,7 @@
       font-family: system-ui, sans-serif;
       font-size: 0.95rem;
       line-height: 1.6;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
 
     .btn {
@@ -83,46 +84,259 @@
       opacity: 0.92;
     }
 
+    .letter-panel {
+      display: none;
+      text-align: left;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .letter-panel.open {
+      display: block;
+    }
+
+    .letter-body {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .letter-body p {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group {
+      margin-bottom: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
     .status {
       font-family: system-ui, sans-serif;
       font-size: 0.85rem;
       color: var(--muted);
-      margin-top: 1rem;
+      margin-top: 0.75rem;
       margin-bottom: 0;
-      min-height: 1.25rem;
+    }
+
+    .notes-list {
+      margin-top: 1.25rem;
+    }
+
+    .notes-list h2 {
+      font-family: system-ui, sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .note-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.6rem;
+      font-family: system-ui, sans-serif;
+      font-size: 0.88rem;
+    }
+
+    .note-author {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .note-text {
+      color: var(--muted);
+      margin: 0;
     }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="tag">Holiday Note · Step 1 Skeleton</div>
+    <div class="tag">Merry Christmas</div>
     <h1>A Little Christmas Letter</h1>
     <p>
-      Default state ready. Soon this card will unlock step-by-step on click,
-      reveal your full letter, and save across devices.
+      Click below to open the note and start the holiday music.
     </p>
 
-    <!-- Hidden audio element: no "controls" bar shown on screen -->
     <audio id="bg-song" loop preload="auto" src="song.mp3"></audio>
 
     <button id="open-letter-btn" class="btn" type="button">
-      Open Letter (Coming Next)
+      Open Letter
     </button>
 
-    <p id="status-msg" class="status"></p>
+    <section id="letter-panel" class="letter-panel" aria-live="polite">
+      <div class="letter-body">
+        <p>Dear friend,</p>
+        <p>
+          Wishing you a warm, calm, and joyful Christmas season filled with good moments,
+          kindness, and everything that makes you smile.
+        </p>
+        <p>With warmth,<br />Yours truly</p>
+      </div>
+
+      <form id="note-form">
+        <div class="form-group">
+          <label for="visitor-name">Your Name</label>
+          <input id="visitor-name" type="text" placeholder="e.g. Alex" required />
+        </div>
+
+        <div class="form-group">
+          <label for="reply-message">Leave a Christmas Reply</label>
+          <textarea id="reply-message" placeholder="Write a little note back..." required></textarea>
+        </div>
+
+        <button class="btn" type="submit">Save Reply to Cloud</button>
+        <p id="form-status" class="status"></p>
+      </form>
+
+      <div class="notes-list">
+        <h2>Saved Notes</h2>
+        <div id="notes-container">
+          <p class="status">Loading saved notes...</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
+    const SUPABASE_URL = "https://yfjemwapilvramuvxplb.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfAmZPKyEeTY2x4aa8KecA_GT74Y1Db";
+    const TABLE_ENDPOINT = `${SUPABASE_URL}/rest/v1/letter_notes`;
+
     const openBtn = document.getElementById("open-letter-btn");
+    const letterPanel = document.getElementById("letter-panel");
     const song = document.getElementById("bg-song");
-    const statusMsg = document.getElementById("status-msg");
+    const noteForm = document.getElementById("note-form");
+    const nameInput = document.getElementById("visitor-name");
+    const messageInput = document.getElementById("reply-message");
+    const formStatus = document.getElementById("form-status");
+    const notesContainer = document.getElementById("notes-container");
+
+    const headers = {
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      "Content-Type": "application/json"
+    };
+
+    async function loadNotes() {
+      try {
+        const res = await fetch(`${TABLE_ENDPOINT}?select=*&order=id.desc`, {
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const rows = await res.json();
+        if (!rows.length) {
+          notesContainer.innerHTML = `<p class="status">No replies saved yet. Be the first!</p>`;
+          return;
+        }
+
+        notesContainer.innerHTML = rows
+          .map((row) => {
+            const safeName = escapeHtml(row.visitor_name || "Anonymous");
+            const safeMsg = escapeHtml(row.reply_message || "");
+            return `
+              <div class="note-item">
+                <div class="note-author">${safeName}</div>
+                <p class="note-text">${safeMsg}</p>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        notesContainer.innerHTML = `<p class="status">Could not load notes (${err.message}). Check column names or RLS policies.</p>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
 
     openBtn.addEventListener("click", async () => {
+      letterPanel.classList.add("open");
+      openBtn.textContent = "Letter Opened";
+      loadNotes();
+
       try {
         await song.play();
-        statusMsg.textContent = "♪ Music playing — full letter steps coming in the next milestones.";
       } catch (err) {
-        statusMsg.textContent = "Couldn't start audio yet — check that song.mp3 is in the folder.";
+        // Ignore if audio playback has any browser restriction
+      }
+    });
+
+    noteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const visitor_name = nameInput.value.trim();
+      const reply_message = messageInput.value.trim();
+      if (!visitor_name || !reply_message) return;
+
+      formStatus.textContent = "Saving to Supabase...";
+
+      try {
+        const res = await fetch(TABLE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify([{ visitor_name, reply_message }])
+        });
+
+        if (!res.ok) {
+          const details = await res.text();
+          throw new Error(`HTTP ${res.status}: ${details}`);
+        }
+
+        nameInput.value = "";
+        messageInput.value = "";
+        formStatus.textContent = "Saved! Your note is now stored in the cloud.";
+        await loadNotes();
+      } catch (err) {
+        formStatus.textContent = `Save failed (${err.message}). Check your column names in letter_notes.`;
       }
     });
   </script>
