@@ -43,7 +43,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      perspective: 1000px;
+      perspective: 1100px;
     }
 
     .envelope-stage.hidden {
@@ -80,8 +80,8 @@
       text-align: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       z-index: 2;
-      /* On close: slide back down immediately */
-      transition: transform 0.45s ease 0s;
+      /* On close: slide back down first */
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0s;
     }
 
     .preview-tag {
@@ -128,8 +128,8 @@
       transform-origin: top center;
       z-index: 4;
       filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.14));
-      /* On close: wait for paper to slide down first */
-      transition: transform 0.55s ease 0.35s, z-index 0s linear 0.55s;
+      /* On close: wait for letter to tuck back inside first */
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s, z-index 0s linear 0.95s;
     }
 
     /* Layer 5: Clickable SVG Wax Seal */
@@ -147,47 +147,38 @@
       z-index: 5;
       -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
-      animation: gentle-pulse 2.4s ease-in-out infinite;
-      /* On close: reappear after flap shuts */
-      transition: opacity 0.3s ease 0.72s, transform 0.3s ease 0.72s;
+      animation: gentle-pulse 3.2s ease-in-out infinite;
+      /* On close: fade/scale back in after flap shuts */
+      transition: opacity 0.55s ease 1.35s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.35s;
     }
 
     .wax-seal-btn:hover {
-      transform: translate(-50%, -50%) scale(1.06);
+      transform: translate(-50%, -50%) scale(1.05);
     }
 
     @keyframes gentle-pulse {
       0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -50%) scale(1.05); }
+      50% { transform: translate(-50%, -50%) scale(1.04); }
     }
 
-    .seal-caption {
-      margin-top: 1.25rem;
-      font-family: system-ui, sans-serif;
-      font-size: 0.8rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 245, 235, 0.7);
-    }
-
-    /* --- OPENING ANIMATION STATES --- */
+    /* --- SLOW OPENING ANIMATION STATES --- */
     .envelope-stage.opening .wax-seal-btn {
       animation: none;
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.7);
+      transform: translate(-50%, -50%) scale(0.78);
       pointer-events: none;
-      transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
+      transition: opacity 0.55s ease 0s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s;
     }
 
     .envelope-stage.opening .flap-top {
       transform: rotateX(180deg);
       z-index: 1;
-      transition: transform 0.55s ease 0.15s, z-index 0s linear 0.38s;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, z-index 0s linear 0.72s;
     }
 
     .envelope-stage.opening .envelope-letter-preview {
       transform: translateY(-56%);
-      transition: transform 0.5s ease 0.45s;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s;
     }
 
     /* --- FULL OPENED LETTER CARD --- */
@@ -200,7 +191,7 @@
       border-radius: 14px;
       padding: 1.75rem 1.5rem;
       box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
-      animation: card-rise 0.45s ease forwards;
+      animation: card-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .letter-card.visible {
@@ -210,7 +201,7 @@
     @keyframes card-rise {
       from {
         opacity: 0;
-        transform: translateY(18px) scale(0.98);
+        transform: translateY(18px) scale(0.985);
       }
       to {
         opacity: 1;
@@ -249,6 +240,10 @@
       font-weight: 600;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
     }
 
     .btn-outline {
@@ -332,7 +327,7 @@
       <div class="flap-top"></div>
 
       <!-- Clickable Inline SVG Crimson & Gold Wax Seal -->
-      <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Tap wax seal to open letter">
+      <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Open letter">
         <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="waxGrad" cx="38%" cy="32%" r="65%">
@@ -358,8 +353,6 @@
         </svg>
       </button>
     </div>
-
-    <p class="seal-caption">Tap the wax seal</p>
   </div>
 
   <!-- STATE 2: Full Opened Letter & Private Cloud Reply -->
@@ -416,7 +409,7 @@
 
     let isAnimating = false;
 
-    // Open Envelope Sequence
+    // Slow Open Sequence (~1.85s total)
     waxSealBtn.addEventListener("click", async () => {
       if (isAnimating) return;
       isAnimating = true;
@@ -433,10 +426,10 @@
         envelopeStage.classList.add("hidden");
         letterCard.classList.add("visible");
         isAnimating = false;
-      }, 1000);
+      }, 1850);
     });
 
-    // Close Envelope Sequence (Reverse Choreography)
+    // Slow Close Sequence (~1.95s total)
     closeLetterBtn.addEventListener("click", () => {
       if (isAnimating) return;
       isAnimating = true;
@@ -449,7 +442,7 @@
           envelopeStage.classList.remove("opening");
           setTimeout(() => {
             isAnimating = false;
-          }, 1050);
+          }, 1950);
         });
       });
     });
