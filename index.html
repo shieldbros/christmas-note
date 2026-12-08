@@ -5,629 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>For You — A Christmas Letter</title>
 
-  <!-- Free Google Fonts: Handwritten Script + Classic Holiday Serif -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
-    rel="stylesheet"
-  />
-
-  <style>
-    :root {
-      /* Cozy Candlelight & Mulled-Wine Christmas Palette */
-      --bg-glow: #3b1722;
-      --bg-mid: #210c13;
-      --bg-deep: #110509;
-
-      /* Warm Vintage Kraft & Parchment Tones */
-      --env-back: #bfa07a;
-      --paper-base: #fcf6ea;
-      --paper-sheet: #faf1e0;
-      --ink: #2c1a16;
-      --muted: #6e554d;
-      --crimson: #961b24;
-      --evergreen: #234233;
-      --gold-trim: #d3b384;
-      --border: #e3d1b8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      font-family: "Lora", Georgia, serif;
-      background-color: var(--bg-deep);
-      /* Warm candlelight radial glow */
-      background-image:
-        radial-gradient(circle at 50% 35%, var(--bg-glow) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      padding: 4.5rem 1.25rem 1.75rem;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* --- GENTLE 60FPS SNOWFALL CANVAS --- */
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Subtle SVG paper-fiber grain texture (0 KB external file) */
-    .vintage-paper-grain {
-      background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 252, 245, 0.45) 0%, rgba(212, 180, 138, 0.22) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
-    }
-
-    /* --- ENVELOPE STAGE --- */
-    .envelope-stage {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .envelope-stage.hidden {
-      display: none;
-    }
-
-    .envelope {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 400 / 275;
-      border-radius: 6px;
-      perspective: 1000px;
-      box-shadow:
-        0 24px 52px rgba(0, 0, 0, 0.65),
-        0 0 36px rgba(243, 198, 143, 0.12);
-    }
-
-    /* Layer 0: Inside back of envelope */
-    .envelope-back {
-      position: absolute;
-      inset: 0;
-      background: var(--env-back);
-      border-radius: 6px;
-      z-index: 0;
-    }
-
-    /* Layer 2: Folded vintage letter preview tucked inside */
-    .envelope-letter-preview {
-      position: absolute;
-      left: 7%;
-      right: 7%;
-      top: 12%;
-      bottom: 10%;
-      background-color: var(--paper-base);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1rem 0.9rem;
-      text-align: center;
-      box-shadow:
-        0 4px 12px rgba(0, 0, 0, 0.18),
-        inset 0 0 18px rgba(181, 142, 96, 0.15);
-      z-index: 2;
-      transform: translateY(0);
-      transition: transform 0.7s cubic-bezier(0.45, 0, 0.55, 1) 0s;
-    }
-
-    .preview-tag {
-      font-family: "Lora", serif;
-      font-size: 0.62rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--evergreen);
-      font-weight: 600;
-      margin-bottom: 0.25rem;
-    }
-
-    .preview-title {
-      font-family: "Caveat", cursive;
-      font-size: 1.45rem;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.15;
-    }
-
-    /* Layer 3: Front pocket (SVG left, right, and bottom folds) */
-    .envelope-pocket {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 6px;
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    /* Layer 4 (closed) / Layer 1 (opened): Top 3D animated flap */
-    .flap-top {
-      position: absolute;
-      inset: 0;
-      transform-origin: top center;
-      transform: rotateX(0deg);
-      z-index: 4;
-      pointer-events: none;
-      transition:
-        transform 0.9s cubic-bezier(0.45, 0, 0.55, 1) 0.55s,
-        z-index 0s linear 1s;
-    }
-
-    .flap-top svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
-
-    /* Layer 5: Clickable SVG Wax Seal */
-    .wax-seal-btn {
-      position: absolute;
-      left: 50%;
-      top: 56%;
-      transform: translate(-50%, -50%) scale(1);
-      opacity: 1;
-      width: 74px;
-      height: 74px;
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      z-index: 5;
-      -webkit-tap-highlight-color: transparent;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.42));
-      transition:
-        opacity 0.45s ease 1.4s,
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.4s;
-    }
-
-    .envelope-stage.idle .wax-seal-btn {
-      animation: gentle-pulse 3.2s ease-in-out infinite;
-    }
-
-    .wax-seal-btn:hover {
-      transform: translate(-50%, -50%) scale(1.05);
-    }
-
-    @keyframes gentle-pulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -50%) scale(1.04); }
-    }
-
-    /* --- SLOW OPENING ANIMATION STATES --- */
-    .envelope-stage.opening .wax-seal-btn {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.78);
-      pointer-events: none;
-      transition:
-        opacity 0.45s ease 0s,
-        transform 0.45s cubic-bezier(0.45, 0, 0.55, 1) 0s;
-    }
-
-    .envelope-stage.opening .flap-top {
-      transform: rotateX(180deg);
-      z-index: 1;
-      transition:
-        transform 0.9s cubic-bezier(0.45, 0, 0.55, 1) 0.35s,
-        z-index 0s linear 0.8s;
-    }
-
-    .envelope-stage.opening .envelope-letter-preview {
-      transform: translateY(-48%);
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.95s;
-    }
-
-    /* --- FULL OPENED VINTAGE LETTER CARD --- */
-    .letter-card {
-      position: relative;
-      z-index: 2;
-      display: none;
-      width: 100%;
-      max-width: 520px;
-      background-color: var(--paper-base);
-      border: 1px solid var(--gold-trim);
-      border-radius: 14px;
-      padding: 1.85rem 1.5rem;
-      box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.65),
-        inset 0 0 36px rgba(175, 133, 84, 0.18);
-      animation: card-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .letter-card.visible {
-      display: block;
-    }
-
-    @keyframes card-rise {
-      from {
-        opacity: 0;
-        transform: translateY(16px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .card-header {
-      text-align: center;
-      margin-bottom: 1.35rem;
-    }
-
-    .tag {
-      font-family: "Lora", serif;
-      font-size: 0.7rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--evergreen);
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-    }
-
-    h1 {
-      font-family: "Playfair Display", Georgia, serif;
-      font-style: italic;
-      font-size: 1.7rem;
-      color: var(--crimson);
-      margin-bottom: 0.95rem;
-    }
-
-    .btn {
-      font-family: "Lora", serif;
-      background: var(--crimson);
-      color: #fffdf9;
-      border: none;
-      border-radius: 10px;
-      padding: 0.72rem 1.35rem;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(150, 27, 36, 0.25);
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .btn:hover {
-      opacity: 0.93;
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--crimson);
-      border: 1px solid rgba(150, 27, 36, 0.45);
-      box-shadow: none;
-      padding: 0.48rem 1.05rem;
-      font-size: 0.82rem;
-    }
-
-    /* Handwritten Stationery Sheet */
-    .letter-body {
-      position: relative;
-      background-color: var(--paper-sheet);
-      border: 1px solid var(--border);
-      outline: 1px solid rgba(211, 179, 132, 0.35);
-      outline-offset: -6px;
-      border-radius: 10px;
-      padding: 1.5rem 1.35rem;
-      margin-bottom: 1.35rem;
-      box-shadow: inset 0 0 24px rgba(173, 132, 84, 0.14);
-    }
-
-    .letter-body p {
-      font-family: "Caveat", cursive;
-      font-size: 1.42rem;
-      font-weight: 500;
-      color: var(--ink);
-      line-height: 1.48;
-      margin-bottom: 0.9rem;
-    }
-
-    .letter-body p:last-child {
-      margin-bottom: 0;
-    }
-
-    .form-group {
-      margin-bottom: 0.9rem;
-    }
-
-    label {
-      display: block;
-      font-family: "Lora", serif;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 0.35rem;
-    }
-
-    /* 16px (1rem) prevents iOS Safari from auto-zooming when she taps to type */
-    input, textarea {
-      width: 100%;
-      font-family: "Lora", serif;
-      font-size: 1rem;
-      padding: 0.65rem 0.85rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: rgba(255, 253, 248, 0.88);
-      color: var(--ink);
-      transition: border-color 0.2s ease;
-    }
-
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--crimson);
-    }
-
-    textarea {
-      min-height: 86px;
-      resize: vertical;
-    }
-
-    .status {
-      font-family: "Lora", serif;
-      font-size: 0.85rem;
-      color: var(--evergreen);
-      margin-top: 0.75rem;
-    }
-  </style>
-</head>
-<body>
-  <!-- Gentle 60fps Falling Snow Background -->
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-  <audio id="bg-song" loop preload="auto" src="song.mp3"></audio>
-
-  <!-- STATE 1: Sealed Interactive Envelope -->
-  <div id="envelope-stage" class="envelope-stage idle">
-    <div class="envelope">
-      <div class="envelope-back"></div>
-
-      <div class="envelope-letter-preview vintage-paper-grain">
-        <div class="preview-tag">Merry Christmas</div>
-        <div class="preview-title">For My Favorite Person</div>
-      </div>
-
-      <!-- Front Pocket SVG (Warm Vintage Parchment Folds) -->
-      <svg class="envelope-pocket" viewBox="0 0 400 275" preserveAspectRatio="none" aria-hidden="true">
-        <polygon points="0,0 200,144 0,275" fill="#d9c09e" stroke="#c5a983" stroke-width="1" />
-        <polygon points="400,0 200,144 400,275" fill="#d2b793" stroke="#c5a983" stroke-width="1" />
-        <polygon points="0,275 200,126 400,275" fill="#e4cda9" stroke="#caa982" stroke-width="1.2" />
-      </svg>
-
-      <!-- Top 3D Rotating Flap SVG -->
-      <div class="flap-top" aria-hidden="true">
-        <svg viewBox="0 0 400 275" preserveAspectRatio="none">
-          <polygon points="0,0 200,160 400,0" fill="#ebd6b7" stroke="#cfb28c" stroke-width="1.4" />
-        </svg>
-      </div>
-
-      <!-- Clickable Inline SVG Crimson & Gold Wax Seal -->
-      <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Open letter">
-        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="waxGrad" cx="38%" cy="32%" r="65%">
-              <stop offset="0%" stop-color="#d92b38" />
-              <stop offset="55%" stop-color="#9e1420" />
-              <stop offset="100%" stop-color="#5e0810" />
-            </radialGradient>
-          </defs>
-          <path
-            d="M50 5 C61 3, 73 9, 81 17 C90 25, 96 37, 95 49 C94 62, 91 74, 82 83 C73 91, 61 96, 49 95 C36 94, 24 91, 16 82 C8 73, 4 61, 5 49 C6 37, 10 24, 19 16 C28 8, 39 7, 50 5 Z"
-            fill="url(#waxGrad)"
-          />
-          <circle cx="50" cy="50" r="31" fill="none" stroke="#f3d299" stroke-opacity="0.55" stroke-width="2" />
-          <circle cx="50" cy="50" r="27" fill="none" stroke="#4a040a" stroke-opacity="0.45" stroke-width="1.5" />
-          <path
-            d="M50 64 C50 64, 34 53, 34 42.5 C34 37.5, 38 34, 42.5 34 C45.8 34, 48.5 35.8, 50 38.5 C51.5 35.8, 54.2 34, 57.5 34 C62 34, 66 37.5, 66 42.5 C66 53, 50 64, 50 64 Z"
-            fill="#f5d9a6"
-            fill-opacity="0.9"
-          />
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- STATE 2: Full Opened Vintage Letter & Private Cloud Reply -->
-  <main id="letter-card" class="letter-card vintage-paper-grain" aria-live="polite">
-    <div class="card-header">
-      <div class="tag">Merry Christmas</div>
-      <h1>A Little Christmas Letter</h1>
-      <button id="close-letter-btn" class="btn btn-outline" type="button">
-        Close the Letter
-      </button>
-    </div>
-
-    <div class="letter-body vintage-paper-grain">
-      <p>My love,</p>
-      <p>
-        Wishing you the warmest, coziest Christmas filled with peace, laughter,
-        and every little thing that makes your heart happy. Thank you for making
-        every season brighter just by being in it.
-      </p>
-      <p>With all my love,<br />Yours always</p>
-    </div>
-
-    <form id="note-form">
-      <div class="form-group">
-        <label for="visitor-name">Your Name</label>
-        <input id="visitor-name" type="text" placeholder="Your name..." required />
-      </div>
-
-      <div class="form-group">
-        <label for="reply-message">Leave a Christmas Reply</label>
-        <textarea id="reply-message" placeholder="Write a little note back..." required></textarea>
-      </div>
-
-      <button class="btn" type="submit">Reply</button>
-      <p id="form-status" class="status"></p>
-    </form>
-  </main>
-
-  <script>
-    /* --- 1. GENTLE 60FPS CANVAS SNOWFALL --- */
-    const canvas = document.getElementById("snow-canvas");
-    const ctx = canvas.getContext("2d");
-    let width = 0;
-    let height = 0;
-    let flakes = [];
-
-    function resizeSnowCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function createFlakes() {
-      const count = width < 600 ? 55 : 95; // Lighter particle count on phones for smooth battery-friendly 60fps
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 2.4 + 0.9,
-        speedY: Math.random() * 0.55 + 0.25,
-        swayAmp: Math.random() * 0.45 + 0.15,
-        swaySpeed: Math.random() * 0.018 + 0.006,
-        angle: Math.random() * Math.PI * 2,
-        opacity: Math.random() * 0.55 + 0.25
-      }));
-    }
-
-    function animateSnow() {
-      ctx.clearRect(0, 0, width, height);
-
-      for (const f of flakes) {
-        f.angle += f.swaySpeed;
-        f.y += f.speedY;
-        f.x += Math.sin(f.angle) * f.swayAmp;
-
-        if (f.y > height + 6) {
-          f.y = -6;
-          f.x = Math.random() * width;
-        }
-        if (f.x > width + 6) f.x = -6;
-        if (f.x < -6) f.x = width + 6;
-
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 248, 238, ${f.opacity})`;
-        ctx.fill();
-      }
-
-      requestAnimationFrame(animateSnow);
-    }
-
-    resizeSnowCanvas();
-    createFlakes();
-    animateSnow();
-    window.addEventListener("resize", resizeSnowCanvas);
-
-    /* --- 2. ENVELOPE & SUPABASE LOGIC --- */
-    const SUPABASE_URL = "https://yfjemwapilvramuvxplb.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfAmZPKyEeTY2x4aa8KecA_GT74Y1Db";
-    const TABLE_ENDPOINT = `${SUPABASE_URL}/rest/v1/letter_notes`;
-
-    const envelopeStage = document.getElementById("envelope-stage");
-    const waxSealBtn = document.getElementById("wax-seal-btn");
-    const letterCard = document.getElementById("letter-card");
-    const closeLetterBtn = document.getElementById("close-letter-btn");
-    const song = document.getElementById("bg-song");
-
-    const noteForm = document.getElementById("note-form");
-    const nameInput = document.getElementById("visitor-name");
-    const messageInput = document.getElementById("reply-message");
-    const formStatus = document.getElementById("form-status");
-
-    let isAnimating = false;
-
-    waxSealBtn.addEventListener("click", async () => {
-      if (isAnimating) return;
-      isAnimating = true;
-
-      try {
-        await song.play();
-      } catch (err) {
-        // Ignore audio restriction if any
-      }
-
-      envelopeStage.classList.remove("idle");
-      envelopeStage.classList.add("opening");
-
-      setTimeout(() => {
-        envelopeStage.classList.add("hidden");
-        letterCard.classList.add("visible");
-        isAnimating = false;
-      }, 1850);
-    });
-
-    closeLetterBtn.addEventListener("click", () => {
-      if (isAnimating) return;
-      isAnimating = true;
-
-      letterCard.classList.remove("visible");
-      envelopeStage.classList.remove("hidden");
-
-      void envelopeStage.offsetWidth;
-
-      requestAnimationFrame(() => {
-        envelopeStage.classList.remove("opening");
-        setTimeout(() => {
-          envelopeStage.classList.add("idle");
-          isAnimating = false;
-        }, 1900);
-      });
-    });
-
-    noteForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const visitor_name = nameInput.value.trim();
-      const reply_message = messageInput.value.trim();
-      if (!visitor_name || !reply_message) return;
-
-      formStatus.textContent = "Sending reply...";
-
-      try {
-        const res = await fetch(TABLE_ENDPOINT, {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify([{ visitor_name, reply_message }])
-        });
-
-        if (!res.ok) {
-          const details = await res.text();
-          throw new Error(`HTTP ${res.status}: ${details}`);
-        }
-
-        nameInput.value = "";
-        messageInput.value = "";
-        formStatus.textContent = "Reply <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>For You — A Christmas Letter</title>
-
-  <!-- Free Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -677,42 +54,57 @@
     .hanging-gallery {
       position: fixed;
       inset: 0;
-      pointer-events: none;
+      pointer-events: none !important;
       z-index: 1;
       overflow: hidden;
       perspective: 900px;
       transition: opacity 0.6s ease;
     }
 
-    /* Soften background slightly while reading the opened letter */
+    .hanging-gallery * {
+      pointer-events: none !important;
+    }
+
     body.reading-letter .hanging-gallery {
-      opacity: 0.45;
+      opacity: 0.42;
     }
 
     .hanging-item {
       position: absolute;
-      top: -12px;
-      left: var(--x, 50%);
+      top: -10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       transform-origin: top center;
-      animation: thread-sway var(--dur, 7s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
+      animation: thread-sway 7s ease-in-out infinite alternate;
     }
 
-    /* Thin hanging thread */
+    /* Explicit positions & timings for photo4 -> photo10 (no CSS var edge-cases) */
+    .hang-4  { left: 8%;  animation-duration: 6.8s; animation-delay: -1.2s; }
+    .hang-5  { left: 21%; animation-duration: 7.6s; animation-delay: -3.1s; }
+    .hang-6  { left: 35%; animation-duration: 6.2s; animation-delay: -2.0s; }
+    .hang-7  { left: 50%; animation-duration: 8.2s; animation-delay: -4.4s; }
+    .hang-8  { left: 65%; animation-duration: 6.5s; animation-delay: -0.8s; }
+    .hang-9  { left: 79%; animation-duration: 7.9s; animation-delay: -2.7s; }
+    .hang-10 { left: 92%; animation-duration: 7.1s; animation-delay: -1.9s; }
+
     .thread {
       width: 1px;
-      height: var(--h, 18vh);
       background: linear-gradient(
         to bottom,
-        rgba(255, 240, 220, 0.15),
-        rgba(255, 240, 220, 0.65)
+        rgba(255, 240, 220, 0.18),
+        rgba(255, 240, 220, 0.72)
       );
     }
 
-    /* Tiny vintage clip holding the photo */
+    .hang-4 .thread  { height: 12vh; }
+    .hang-5 .thread  { height: 34vh; }
+    .hang-6 .thread  { height: 9vh;  }
+    .hang-7 .thread  { height: 64vh; }
+    .hang-8 .thread  { height: 11vh; }
+    .hang-9 .thread  { height: 36vh; }
+    .hang-10 .thread { height: 15vh; }
+
     .mini-clip {
       width: 5px;
       height: 11px;
@@ -724,18 +116,24 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     }
 
-    /* Hanging Polaroid frame with gentle 3D thread twist */
     .hanging-polaroid {
-      width: clamp(64px, 11vw, 104px);
+      width: clamp(66px, 11vw, 104px);
       background: #fbf7ef;
       padding: 5px 5px 15px;
       border-radius: 2px;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
       transform-origin: top center;
-      animation: photo-twist var(--twist-dur, 6s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
-      opacity: 0.85;
+      animation: photo-twist 6s ease-in-out infinite alternate;
+      opacity: 0.86;
     }
+
+    .hang-4 .hanging-polaroid  { animation-duration: 5.6s; animation-delay: -1.2s; }
+    .hang-5 .hanging-polaroid  { animation-duration: 6.4s; animation-delay: -3.1s; }
+    .hang-6 .hanging-polaroid  { animation-duration: 5.9s; animation-delay: -2.0s; }
+    .hang-7 .hanging-polaroid  { animation-duration: 7.1s; animation-delay: -4.4s; }
+    .hang-8 .hanging-polaroid  { animation-duration: 5.4s; animation-delay: -0.8s; }
+    .hang-9 .hanging-polaroid  { animation-duration: 6.7s; animation-delay: -2.7s; }
+    .hang-10 .hanging-polaroid { animation-duration: 6.1s; animation-delay: -1.9s; }
 
     .hanging-polaroid .photo-frame {
       width: 100%;
@@ -757,20 +155,19 @@
       100% { transform: rotateY(18deg) rotateZ(1.5deg); }
     }
 
-    /* Hide 2 middle threads on narrow phones so background feels airy, not crowded */
     @media (max-width: 560px) {
       .hanging-item.hide-mobile {
         display: none;
       }
     }
 
-    /* --- LAYER 2: GENTLE 60FPS SNOWFALL CANVAS --- */
+    /* --- LAYER 2: GENTLE 60FPS SNOWFALL CANVAS (NEVER BLOCKS CLICKS) --- */
     #snow-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      pointer-events: none !important;
       z-index: 2;
     }
 
@@ -795,17 +192,16 @@
       display: none;
     }
 
-    /* Subtle SVG paper-fiber grain */
     .vintage-paper-grain {
       background-image:
         radial-gradient(circle at 50% 50%, rgba(255, 253, 249, 0.6) 0%, rgba(226, 204, 173, 0.16) 100%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
     }
 
-    /* --- LAYER 3A: ENVELOPE STAGE --- */
+    /* --- LAYER 10A: INTERACTIVE ENVELOPE STAGE --- */
     .envelope-stage {
       position: relative;
-      z-index: 3;
+      z-index: 10;
       width: 100%;
       max-width: 360px;
       display: flex;
@@ -834,6 +230,7 @@
       background: var(--env-back);
       border-radius: 6px;
       z-index: 0;
+      pointer-events: none;
     }
 
     .envelope-letter-preview {
@@ -851,6 +248,7 @@
         0 4px 12px rgba(0, 0, 0, 0.18),
         inset 0 0 18px rgba(181, 142, 96, 0.15);
       z-index: 2;
+      pointer-events: none;
       transform: translateY(0);
       transition: transform 0.7s cubic-bezier(0.45, 0, 0.55, 1) 0s;
     }
@@ -901,6 +299,7 @@
       height: 100%;
       display: block;
       overflow: visible;
+      pointer-events: none;
     }
 
     .wax-seal-btn {
@@ -909,18 +308,24 @@
       top: 56%;
       transform: translate(-50%, -50%) scale(1);
       opacity: 1;
-      width: 74px;
-      height: 74px;
+      width: 78px;
+      height: 78px;
       background: none;
       border: none;
       padding: 0;
       cursor: pointer;
-      z-index: 5;
+      pointer-events: auto;
+      touch-action: manipulation;
+      z-index: 6;
       -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.42));
       transition:
         opacity 0.45s ease 1.4s,
         transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.4s;
+    }
+
+    .wax-seal-btn svg {
+      pointer-events: none;
     }
 
     .envelope-stage.idle .wax-seal-btn {
@@ -958,10 +363,10 @@
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.95s;
     }
 
-    /* --- LAYER 3B: 2-SHEET STACKED SCRAPBOOK LETTER --- */
+    /* --- LAYER 10B: 2-SHEET STACKED SCRAPBOOK LETTER --- */
     .letter-stack {
       position: relative;
-      z-index: 3;
+      z-index: 10;
       display: none;
       width: 100%;
       max-width: 530px;
@@ -972,7 +377,6 @@
       display: block;
     }
 
-    /* Second paper sheet peeking out underneath at an angle */
     .peeking-sheet {
       position: absolute;
       inset: 6px -6px -10px 8px;
@@ -1086,7 +490,6 @@
       transform: rotate(14deg);
     }
 
-    /* Scrapbook Pages */
     .letter-page {
       display: none;
     }
@@ -1095,7 +498,6 @@
       display: block;
     }
 
-    /* Zig-zag Polaroid + Handwritten Text Rows (Page 1) */
     .scrapbook-row {
       display: grid;
       grid-template-columns: 1fr 138px;
@@ -1126,7 +528,6 @@
       text-align: center;
     }
 
-    /* Embedded Letter Polaroids (photo1.jpg, photo2.jpg, photo3.jpg) */
     .paper-polaroid {
       background: #ffffff;
       padding: 6px 6px 20px;
@@ -1172,7 +573,6 @@
       justify-content: flex-end;
     }
 
-    /* Buttons */
     .btn {
       font-family: "Lora", serif;
       background: var(--crimson);
@@ -1200,7 +600,6 @@
       font-size: 0.78rem;
     }
 
-    /* Reply Form on Page 2 */
     .reply-box {
       margin-top: 1.2rem;
       padding-top: 1.1rem;
@@ -1250,85 +649,85 @@
   </style>
 </head>
 <body>
-  <!-- BACKGROUND HANGING PHOTOS ON THREADS (photo4.jpg -> photo10.jpg) -->
+  <!-- LAYER 1: HANGING BACKGROUND PHOTOS ON THREADS (photo4.jpg -> photo10.jpg) -->
   <div class="hanging-gallery" aria-hidden="true">
-    <div class="hanging-item" style="--x: 8%; --h: 12vh; --dur: 6.8s; --twist-dur: 5.6s; --delay: -1.2s;">
+    <div class="hanging-item hang-4">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo4.jpg">
-          <img src="photo4.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo4.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
 
-    <div class="hanging-item" style="--x: 21%; --h: 34vh; --dur: 7.6s; --twist-dur: 6.4s; --delay: -3.1s;">
+    <div class="hanging-item hang-5">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo5.jpg">
-          <img src="photo5.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo5.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
 
-    <div class="hanging-item hide-mobile" style="--x: 35%; --h: 9vh; --dur: 6.2s; --twist-dur: 5.9s; --delay: -2.0s;">
+    <div class="hanging-item hang-6 hide-mobile">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo6.jpg">
-          <img src="photo6.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo6.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
 
-    <div class="hanging-item" style="--x: 50%; --h: 62vh; --dur: 8.2s; --twist-dur: 7.1s; --delay: -4.4s;">
+    <div class="hanging-item hang-7">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo7.jpg">
-          <img src="photo7.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo7.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
 
-    <div class="hanging-item hide-mobile" style="--x: 65%; --h: 11vh; --dur: 6.5s; --twist-dur: 5.4s; --delay: -0.8s;">
+    <div class="hanging-item hang-8 hide-mobile">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo8.jpg">
-          <img src="photo8.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo8.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
 
-    <div class="hanging-item" style="--x: 79%; --h: 36vh; --dur: 7.9s; --twist-dur: 6.7s; --delay: -2.7s;">
+    <div class="hanging-item hang-9">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo9.jpg">
-          <img src="photo9.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo9.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
 
-    <div class="hanging-item" style="--x: 92%; --h: 15vh; --dur: 7.1s; --twist-dur: 6.1s; --delay: -1.9s;">
+    <div class="hanging-item hang-10">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
         <div class="photo-frame" data-label="photo10.jpg">
-          <img src="photo10.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          <img src="photo10.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
         </div>
       </div>
     </div>
   </div>
 
-  <!-- GENTLE 60FPS FALLING SNOW -->
+  <!-- LAYER 2: GENTLE 60FPS FALLING SNOWFLAKES -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <audio id="bg-song" loop preload="auto" src="song.mp3"></audio>
 
-  <!-- STATE 1: SEALED INTERACTIVE ENVELOPE -->
+  <!-- LAYER 10A: SEALED INTERACTIVE ENVELOPE -->
   <div id="envelope-stage" class="envelope-stage idle">
     <div class="envelope">
       <div class="envelope-back"></div>
@@ -1375,9 +774,8 @@
     </div>
   </div>
 
-  <!-- STATE 2: 2-PAGE STACKED SCRAPBOOK LETTER -->
+  <!-- LAYER 10B: 2-PAGE STACKED SCRAPBOOK LETTER -->
   <div id="letter-stack" class="letter-stack" aria-live="polite">
-    <!-- Second paper peeking out underneath (clicking it also turns the page!) -->
     <div id="peeking-sheet" class="peeking-sheet vintage-paper-grain" title="Turn page">
       <span class="peeking-heart">♡</span>
     </div>
@@ -1391,7 +789,6 @@
       </div>
 
       <header class="paper-header">
-        <!-- Hand-sketched SVG doodle hearts -->
         <svg class="doodle-heart heart-tl" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
         </svg>
@@ -1404,7 +801,7 @@
         </svg>
       </header>
 
-      <!-- PAPER 1: 2 Polaroid Photos (photo1.jpg & photo2.jpg) + Notes -->
+      <!-- PAGE 1: photo1.jpg & photo2.jpg -->
       <section id="page-1" class="letter-page active">
         <div class="scrapbook-row">
           <p class="handwritten-note">
@@ -1437,7 +834,7 @@
         </div>
       </section>
 
-      <!-- PAPER 2: 1 Polaroid Photo (photo3.jpg) + Final Note + Reply Box -->
+      <!-- PAGE 2: photo3.jpg + Reply Form -->
       <section id="page-2" class="letter-page">
         <div class="paper-polaroid featured">
           <div class="photo-frame" data-label="photo3.jpg">
@@ -1475,186 +872,192 @@
   </div>
 
   <script>
-    /* --- 1. GENTLE 60FPS CANVAS SNOWFALL --- */
-    const canvas = document.getElementById("snow-canvas");
-    const ctx = canvas.getContext("2d");
-    let width = 0;
-    let height = 0;
-    let flakes = [];
+    window.addEventListener("DOMContentLoaded", () => {
+      /* --- 1. GENTLE 60FPS SNOWFALL --- */
+      try {
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        let width = 0;
+        let height = 0;
+        let flakes = [];
 
-    function resizeSnowCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function createFlakes() {
-      const count = width < 600 ? 50 : 90;
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 2.3 + 0.9,
-        speedY: Math.random() * 0.55 + 0.25,
-        swayAmp: Math.random() * 0.45 + 0.15,
-        swaySpeed: Math.random() * 0.018 + 0.006,
-        angle: Math.random() * Math.PI * 2,
-        opacity: Math.random() * 0.55 + 0.25
-      }));
-    }
-
-    function animateSnow() {
-      ctx.clearRect(0, 0, width, height);
-      for (const f of flakes) {
-        f.angle += f.swaySpeed;
-        f.y += f.speedY;
-        f.x += Math.sin(f.angle) * f.swayAmp;
-
-        if (f.y > height + 6) {
-          f.y = -6;
-          f.x = Math.random() * width;
+        function resizeSnowCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        if (f.x > width + 6) f.x = -6;
-        if (f.x < -6) f.x = width + 6;
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 248, 238, ${f.opacity})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(animateSnow);
-    }
+        function createFlakes() {
+          const count = width < 600 ? 55 : 95;
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.4 + 0.9,
+            speedY: Math.random() * 0.55 + 0.25,
+            swayAmp: Math.random() * 0.45 + 0.15,
+            swaySpeed: Math.random() * 0.018 + 0.006,
+            angle: Math.random() * Math.PI * 2,
+            opacity: Math.random() * 0.55 + 0.28
+          }));
+        }
 
-    resizeSnowCanvas();
-    createFlakes();
-    animateSnow();
-    window.addEventListener("resize", resizeSnowCanvas);
+        function animateSnow() {
+          ctx.clearRect(0, 0, width, height);
+          for (const f of flakes) {
+            f.angle += f.swaySpeed;
+            f.y += f.speedY;
+            f.x += Math.sin(f.angle) * f.swayAmp;
 
-    /* --- 2. ENVELOPE, 2-PAGE PAPER FLIP & SUPABASE --- */
-    const SUPABASE_URL = "https://yfjemwapilvramuvxplb.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfAmZPKyEeTY2x4aa8KecA_GT74Y1Db";
-    const TABLE_ENDPOINT = `${SUPABASE_URL}/rest/v1/letter_notes`;
+            if (f.y > height + 6) {
+              f.y = -6;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 6) f.x = -6;
+            if (f.x < -6) f.x = width + 6;
 
-    const envelopeStage = document.getElementById("envelope-stage");
-    const waxSealBtn = document.getElementById("wax-seal-btn");
-    const letterStack = document.getElementById("letter-stack");
-    const letterCard = document.getElementById("letter-card");
-    const peekingSheet = document.getElementById("peeking-sheet");
-    const closeLetterBtn = document.getElementById("close-letter-btn");
-    const song = document.getElementById("bg-song");
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 248, 238, " + f.opacity + ")";
+            ctx.fill();
+          }
+          requestAnimationFrame(animateSnow);
+        }
 
-    const page1 = document.getElementById("page-1");
-    const page2 = document.getElementById("page-2");
-    const pageIndicator = document.getElementById("page-indicator");
-    const nextPageBtn = document.getElementById("next-page-btn");
-    const prevPageBtn = document.getElementById("prev-page-btn");
-
-    const noteForm = document.getElementById("note-form");
-    const nameInput = document.getElementById("visitor-name");
-    const messageInput = document.getElementById("reply-message");
-    const formStatus = document.getElementById("form-status");
-
-    let isAnimating = false;
-    let currentPage = 1;
-
-    function showPage(pageNumber) {
-      currentPage = pageNumber;
-      letterCard.classList.remove("flipping");
-      void letterCard.offsetWidth;
-      letterCard.classList.add("flipping");
-
-      if (pageNumber === 1) {
-        page1.classList.add("active");
-        page2.classList.remove("active");
-        pageIndicator.textContent = "Page 1 of 2";
-      } else {
-        page1.classList.remove("active");
-        page2.classList.add("active");
-        pageIndicator.textContent = "Page 2 of 2";
-      }
-    }
-
-    nextPageBtn.addEventListener("click", () => showPage(2));
-    prevPageBtn.addEventListener("click", () => showPage(1));
-    peekingSheet.addEventListener("click", () => showPage(currentPage === 1 ? 2 : 1));
-
-    // Open Envelope Sequence
-    waxSealBtn.addEventListener("click", async () => {
-      if (isAnimating) return;
-      isAnimating = true;
-
-      try {
-        await song.play();
-      } catch (err) {
-        // Ignore audio block if any
-      }
-
-      envelopeStage.classList.remove("idle");
-      envelopeStage.classList.add("opening");
-
-      setTimeout(() => {
-        showPage(1);
-        envelopeStage.classList.add("hidden");
-        letterStack.classList.add("visible");
-        document.body.classList.add("reading-letter");
-        isAnimating = false;
-      }, 1850);
-    });
-
-    // Close Envelope Sequence
-    closeLetterBtn.addEventListener("click", () => {
-      if (isAnimating) return;
-      isAnimating = true;
-
-      document.body.classList.remove("reading-letter");
-      letterStack.classList.remove("visible");
-      envelopeStage.classList.remove("hidden");
-
-      void envelopeStage.offsetWidth;
-
-      requestAnimationFrame(() => {
-        envelopeStage.classList.remove("opening");
-        setTimeout(() => {
-          envelopeStage.classList.add("idle");
-          isAnimating = false;
-        }, 1900);
-      });
-    });
-
-    // Private Reply -> Supabase Only
-    noteForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const visitor_name = nameInput.value.trim();
-      const reply_message = messageInput.value.trim();
-      if (!visitor_name || !reply_message) return;
-
-      formStatus.textContent = "Sending reply...";
-
-      try {
-        const res = await fetch(TABLE_ENDPOINT, {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify([{ visitor_name, reply_message }])
+        resizeSnowCanvas();
+        createFlakes();
+        animateSnow();
+        window.addEventListener("resize", () => {
+          resizeSnowCanvas();
+          createFlakes();
         });
+      } catch (snowErr) {
+        console.error("Snow error:", snowErr);
+      }
 
-        if (!res.ok) {
-          const details = await res.text();
-          throw new Error(`HTTP ${res.status}: ${details}`);
+      /* --- 2. ENVELOPE, 2-PAGE FLIP & SUPABASE --- */
+      const SUPABASE_URL = "https://yfjemwapilvramuvxplb.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfAmZPKyEeTY2x4aa8KecA_GT74Y1Db";
+      const TABLE_ENDPOINT = SUPABASE_URL + "/rest/v1/letter_notes";
+
+      const envelopeStage = document.getElementById("envelope-stage");
+      const waxSealBtn = document.getElementById("wax-seal-btn");
+      const letterStack = document.getElementById("letter-stack");
+      const letterCard = document.getElementById("letter-card");
+      const peekingSheet = document.getElementById("peeking-sheet");
+      const closeLetterBtn = document.getElementById("close-letter-btn");
+      const song = document.getElementById("bg-song");
+
+      const page1 = document.getElementById("page-1");
+      const page2 = document.getElementById("page-2");
+      const pageIndicator = document.getElementById("page-indicator");
+      const nextPageBtn = document.getElementById("next-page-btn");
+      const prevPageBtn = document.getElementById("prev-page-btn");
+
+      const noteForm = document.getElementById("note-form");
+      const nameInput = document.getElementById("visitor-name");
+      const messageInput = document.getElementById("reply-message");
+      const formStatus = document.getElementById("form-status");
+
+      let isAnimating = false;
+      let currentPage = 1;
+
+      function showPage(pageNumber) {
+        currentPage = pageNumber;
+        letterCard.classList.remove("flipping");
+        void letterCard.offsetWidth;
+        letterCard.classList.add("flipping");
+
+        if (pageNumber === 1) {
+          page1.classList.add("active");
+          page2.classList.remove("active");
+          pageIndicator.textContent = "Page 1 of 2";
+        } else {
+          page1.classList.remove("active");
+          page2.classList.add("active");
+          pageIndicator.textContent = "Page 2 of 2";
+        }
+      }
+
+      nextPageBtn.addEventListener("click", () => showPage(2));
+      prevPageBtn.addEventListener("click", () => showPage(1));
+      peekingSheet.addEventListener("click", () => showPage(currentPage === 1 ? 2 : 1));
+
+      waxSealBtn.addEventListener("click", async () => {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        try {
+          await song.play();
+        } catch (err) {
+          // Ignore browser audio restriction if any
         }
 
-        nameInput.value = "";
-        messageInput.value = "";
-        formStatus.textContent = "Reply sent! ❤️";
-      } catch (err) {
-        formStatus.textContent = `Could not send reply (${err.message}).`;
-      }
+        envelopeStage.classList.remove("idle");
+        envelopeStage.classList.add("opening");
+
+        setTimeout(() => {
+          showPage(1);
+          envelopeStage.classList.add("hidden");
+          letterStack.classList.add("visible");
+          document.body.classList.add("reading-letter");
+          isAnimating = false;
+        }, 1850);
+      });
+
+      closeLetterBtn.addEventListener("click", () => {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        document.body.classList.remove("reading-letter");
+        letterStack.classList.remove("visible");
+        envelopeStage.classList.remove("hidden");
+
+        void envelopeStage.offsetWidth;
+
+        requestAnimationFrame(() => {
+          envelopeStage.classList.remove("opening");
+          setTimeout(() => {
+            envelopeStage.classList.add("idle");
+            isAnimating = false;
+          }, 1900);
+        });
+      });
+
+      noteForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const visitor_name = nameInput.value.trim();
+        const reply_message = messageInput.value.trim();
+        if (!visitor_name || !reply_message) return;
+
+        formStatus.textContent = "Sending reply...";
+
+        try {
+          const res = await fetch(TABLE_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify([{ visitor_name: visitor_name, reply_message: reply_message }])
+          });
+
+          if (!res.ok) {
+            const details = await res.text();
+            throw new Error("HTTP " + res.status + ": " + details);
+          }
+
+          nameInput.value = "";
+          messageInput.value = "";
+          formStatus.textContent = "Reply sent! ❤️";
+        } catch (err) {
+          formStatus.textContent = "Could not send reply (" + err.message + ").";
+        }
+      });
     });
   </script>
 </body>
