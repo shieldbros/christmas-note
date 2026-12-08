@@ -50,14 +50,14 @@
       position: relative;
     }
 
-    /* --- LAYER 1: HANGING BACKGROUND PHOTOS (photo4.jpg -> photo10.jpg) --- */
+    /* --- LAYER 1: 3D ROTATING (FRONT & BACK) HANGING PHOTOS (photo4 -> photo10) --- */
     .hanging-gallery {
       position: fixed;
       inset: 0;
       pointer-events: none !important;
       z-index: 1;
       overflow: hidden;
-      perspective: 900px;
+      perspective: 1000px;
       transition: opacity 0.6s ease;
     }
 
@@ -76,10 +76,10 @@
       flex-direction: column;
       align-items: center;
       transform-origin: top center;
+      transform-style: preserve-3d;
       animation: thread-sway 7s ease-in-out infinite alternate;
     }
 
-    /* Explicit positions & timings for photo4 -> photo10 (no CSS var edge-cases) */
     .hang-4  { left: 8%;  animation-duration: 6.8s; animation-delay: -1.2s; }
     .hang-5  { left: 21%; animation-duration: 7.6s; animation-delay: -3.1s; }
     .hang-6  { left: 35%; animation-duration: 6.2s; animation-delay: -2.0s; }
@@ -116,28 +116,46 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     }
 
+    /* Full 360-degree 3D spinning Polaroid container */
     .hanging-polaroid {
+      position: relative;
       width: clamp(66px, 11vw, 104px);
-      background: #fbf7ef;
-      padding: 5px 5px 15px;
-      border-radius: 2px;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+      aspect-ratio: 1 / 1.16;
       transform-origin: top center;
-      animation: photo-twist 6s ease-in-out infinite alternate;
-      opacity: 0.86;
+      transform-style: preserve-3d;
+      animation: photo-spin-3d 12s linear infinite;
+      opacity: 0.88;
     }
 
-    .hang-4 .hanging-polaroid  { animation-duration: 5.6s; animation-delay: -1.2s; }
-    .hang-5 .hanging-polaroid  { animation-duration: 6.4s; animation-delay: -3.1s; }
-    .hang-6 .hanging-polaroid  { animation-duration: 5.9s; animation-delay: -2.0s; }
-    .hang-7 .hanging-polaroid  { animation-duration: 7.1s; animation-delay: -4.4s; }
-    .hang-8 .hanging-polaroid  { animation-duration: 5.4s; animation-delay: -0.8s; }
-    .hang-9 .hanging-polaroid  { animation-duration: 6.7s; animation-delay: -2.7s; }
-    .hang-10 .hanging-polaroid { animation-duration: 6.1s; animation-delay: -1.9s; }
+    /* Varied speeds & spin directions so they twist naturally on threads */
+    .hang-4 .hanging-polaroid  { animation-duration: 11.5s; animation-delay: -1.5s; }
+    .hang-5 .hanging-polaroid  { animation-duration: 14.2s; animation-delay: -5.1s; animation-direction: reverse; }
+    .hang-6 .hanging-polaroid  { animation-duration: 10.8s; animation-delay: -3.2s; }
+    .hang-7 .hanging-polaroid  { animation-duration: 15.6s; animation-delay: -7.4s; animation-direction: reverse; }
+    .hang-8 .hanging-polaroid  { animation-duration: 12.4s; animation-delay: -2.0s; }
+    .hang-9 .hanging-polaroid  { animation-duration: 13.8s; animation-delay: -6.3s; animation-direction: reverse; }
+    .hang-10 .hanging-polaroid { animation-duration: 11.9s; animation-delay: -4.1s; }
 
-    .hanging-polaroid .photo-frame {
+    /* Front & Back Faces of the Hanging Polaroid */
+    .polaroid-front,
+    .polaroid-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 2px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .polaroid-front {
+      background: #fbf7ef;
+      padding: 5px 5px 15px;
+      transform: rotateY(0deg);
+    }
+
+    .polaroid-front .photo-frame {
       width: 100%;
-      aspect-ratio: 1 / 1;
+      height: 100%;
       background: #e9decb;
       overflow: hidden;
       position: relative;
@@ -145,14 +163,32 @@
       place-items: center;
     }
 
-    @keyframes thread-sway {
-      0% { transform: translateX(-50%) rotate(-3.2deg); }
-      100% { transform: translateX(-50%) rotate(3.2deg); }
+    /* Vintage Polaroid Paper Backside (shown when rotated 180deg) */
+    .polaroid-back {
+      background: #efe5d4;
+      border: 4px solid #fbf7ef;
+      transform: rotateY(180deg);
+      display: grid;
+      place-items: center;
+      background-image: radial-gradient(circle at 50% 50%, rgba(255, 252, 246, 0.55), rgba(196, 169, 132, 0.28));
     }
 
-    @keyframes photo-twist {
-      0% { transform: rotateY(-18deg) rotateZ(-1.5deg); }
-      100% { transform: rotateY(18deg) rotateZ(1.5deg); }
+    .polaroid-back::after {
+      content: "♡";
+      font-family: "Caveat", cursive;
+      font-size: 1.35rem;
+      color: rgba(161, 29, 40, 0.48);
+    }
+
+    @keyframes thread-sway {
+      0% { transform: translateX(-50%) rotate(-2.5deg); }
+      100% { transform: translateX(-50%) rotate(2.5deg); }
+    }
+
+    @keyframes photo-spin-3d {
+      0%   { transform: rotateY(0deg) rotateZ(-1.2deg); }
+      50%  { transform: rotateY(180deg) rotateZ(1.2deg); }
+      100% { transform: rotateY(360deg) rotateZ(-1.2deg); }
     }
 
     @media (max-width: 560px) {
@@ -161,7 +197,7 @@
       }
     }
 
-    /* --- LAYER 2: GENTLE 60FPS SNOWFALL CANVAS (NEVER BLOCKS CLICKS) --- */
+    /* --- LAYER 2: GENTLE 60FPS SNOWFALL CANVAS --- */
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -434,7 +470,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
     }
 
     .page-indicator {
@@ -446,6 +482,7 @@
       font-weight: 600;
     }
 
+    /* Header sits inside Page 1 ONLY so Page 2 starts directly with Paragraph 3 + Photo 3 */
     .paper-header {
       text-align: center;
       position: relative;
@@ -528,6 +565,12 @@
       text-align: center;
     }
 
+    .handwritten-note.final-centered {
+      max-width: 92%;
+      margin: 0.35rem auto 1.25rem;
+      text-align: center;
+    }
+
     .paper-polaroid {
       background: #ffffff;
       padding: 6px 6px 20px;
@@ -543,12 +586,6 @@
 
     .paper-polaroid.tilt-left {
       transform: rotate(-5.5deg);
-    }
-
-    .paper-polaroid.featured {
-      width: 176px;
-      margin: 0.25rem auto 1.15rem;
-      transform: rotate(-3deg);
     }
 
     .paper-polaroid .photo-frame {
@@ -619,7 +656,7 @@
       margin-bottom: 0.3rem;
     }
 
-    input, textarea {
+    textarea {
       width: 100%;
       font-family: "Lora", serif;
       font-size: 1rem;
@@ -628,16 +665,13 @@
       border-radius: 8px;
       background: rgba(255, 253, 248, 0.95);
       color: var(--ink);
+      min-height: 84px;
+      resize: vertical;
     }
 
-    input:focus, textarea:focus {
+    textarea:focus {
       outline: none;
       border-color: var(--crimson);
-    }
-
-    textarea {
-      min-height: 78px;
-      resize: vertical;
     }
 
     .status {
@@ -649,15 +683,18 @@
   </style>
 </head>
 <body>
-  <!-- LAYER 1: HANGING BACKGROUND PHOTOS ON THREADS (photo4.jpg -> photo10.jpg) -->
+  <!-- LAYER 1: 3D SPINNING (FRONT & BACK) HANGING PHOTOS (photo4.jpg -> photo10.jpg) -->
   <div class="hanging-gallery" aria-hidden="true">
     <div class="hanging-item hang-4">
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo4.jpg">
-          <img src="photo4.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo4.jpg">
+            <img src="photo4.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
 
@@ -665,9 +702,12 @@
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo5.jpg">
-          <img src="photo5.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo5.jpg">
+            <img src="photo5.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
 
@@ -675,9 +715,12 @@
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo6.jpg">
-          <img src="photo6.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo6.jpg">
+            <img src="photo6.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
 
@@ -685,9 +728,12 @@
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo7.jpg">
-          <img src="photo7.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo7.jpg">
+            <img src="photo7.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
 
@@ -695,9 +741,12 @@
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo8.jpg">
-          <img src="photo8.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo8.jpg">
+            <img src="photo8.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
 
@@ -705,9 +754,12 @@
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo9.jpg">
-          <img src="photo9.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo9.jpg">
+            <img src="photo9.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
 
@@ -715,9 +767,12 @@
       <div class="thread"></div>
       <div class="mini-clip"></div>
       <div class="hanging-polaroid">
-        <div class="photo-frame" data-label="photo10.jpg">
-          <img src="photo10.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="polaroid-front">
+          <div class="photo-frame" data-label="photo10.jpg">
+            <img src="photo10.jpg" alt="" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+          </div>
         </div>
+        <div class="polaroid-back"></div>
       </div>
     </div>
   </div>
@@ -788,21 +843,21 @@
         </button>
       </div>
 
-      <header class="paper-header">
-        <svg class="doodle-heart heart-tl" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
-        </svg>
-
-        <div class="script-name">My Love</div>
-        <div class="script-subtitle">you are my favorite Christmas gift</div>
-
-        <svg class="doodle-heart heart-tr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
-        </svg>
-      </header>
-
-      <!-- PAGE 1: photo1.jpg & photo2.jpg -->
+      <!-- PAGE 1: Header + photo1.jpg (right) + photo2.jpg (left) -->
       <section id="page-1" class="letter-page active">
+        <header class="paper-header">
+          <svg class="doodle-heart heart-tl" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
+          </svg>
+
+          <div class="script-name">My Love</div>
+          <div class="script-subtitle">you are my favorite Christmas gift</div>
+
+          <svg class="doodle-heart heart-tr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5c-4.5-3.2-8.5-6.6-8.5-10.8C3.5 6.8 5.7 4.8 8.3 4.8c1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.6 0 4.8 2 4.8 4.9 0 4.2-4 7.6-8.5 10.8z" />
+          </svg>
+        </header>
+
         <div class="scrapbook-row">
           <p class="handwritten-note">
             Placeholder paragraph 1 — write about one of your favorite memories together
@@ -834,29 +889,30 @@
         </div>
       </section>
 
-      <!-- PAGE 2: photo3.jpg + Reply Form -->
+      <!-- PAGE 2: No Title Header | Paragraph 3 + photo3.jpg (on right) | Centered Final Paragraph | Reply Box -->
       <section id="page-2" class="letter-page">
-        <div class="paper-polaroid featured">
-          <div class="photo-frame" data-label="photo3.jpg">
-            <img src="photo3.jpg" alt="Our memory 3" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+        <div class="scrapbook-row">
+          <p class="handwritten-note">
+            Placeholder paragraph 3 — write another sweet moment or Christmas wish
+            that pairs right next to your third photo together. ♡
+          </p>
+          <div class="paper-polaroid tilt-right">
+            <div class="photo-frame" data-label="photo3.jpg">
+              <img src="photo3.jpg" alt="Our memory 3" decoding="async" onerror="this.parentElement.classList.add('missing')" />
+            </div>
           </div>
         </div>
 
-        <p class="handwritten-note">
-          Placeholder final paragraph — Merry Christmas, my love. Thank you for being
+        <p class="handwritten-note final-centered">
+          Placeholder paragraph final — Merry Christmas, my love. Thank you for being
           the best partner anyone could ever wish for.<br />
           Forever yours ♡
         </p>
 
         <form id="note-form" class="reply-box">
           <div class="form-group">
-            <label for="visitor-name">Your Name</label>
-            <input id="visitor-name" type="text" placeholder="Your name..." required />
-          </div>
-
-          <div class="form-group">
-            <label for="reply-message">Leave a Christmas Reply</label>
-            <textarea id="reply-message" placeholder="Write a little note back..." required></textarea>
+            <label for="reply-message">Leave a reply</label>
+            <textarea id="reply-message" placeholder="write something you want to say to me 😊" required></textarea>
           </div>
 
           <div class="page-footer">
@@ -957,7 +1013,6 @@
       const prevPageBtn = document.getElementById("prev-page-btn");
 
       const noteForm = document.getElementById("note-form");
-      const nameInput = document.getElementById("visitor-name");
       const messageInput = document.getElementById("reply-message");
       const formStatus = document.getElementById("form-status");
 
@@ -1028,9 +1083,8 @@
 
       noteForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const visitor_name = nameInput.value.trim();
         const reply_message = messageInput.value.trim();
-        if (!visitor_name || !reply_message) return;
+        if (!reply_message) return;
 
         formStatus.textContent = "Sending reply...";
 
@@ -1043,7 +1097,8 @@
               "Content-Type": "application/json",
               "Prefer": "return=representation"
             },
-            body: JSON.stringify([{ visitor_name: visitor_name, reply_message: reply_message }])
+            /* Sends "My Love" automatically so your Supabase visitor_name column stays happy */
+            body: JSON.stringify([{ visitor_name: "My Love", reply_message: reply_message }])
           });
 
           if (!res.ok) {
@@ -1051,7 +1106,6 @@
             throw new Error("HTTP " + res.status + ": " + details);
           }
 
-          nameInput.value = "";
           messageInput.value = "";
           formStatus.textContent = "Reply sent! ❤️";
         } catch (err) {
