@@ -55,6 +55,7 @@
       width: 100%;
       aspect-ratio: 4 / 2.75;
       border-radius: 6px;
+      overflow: hidden;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
     }
 
@@ -72,7 +73,7 @@
       position: absolute;
       left: 7%;
       right: 7%;
-      top: 10%;
+      top: 12%;
       bottom: 8%;
       background: var(--paper);
       border-radius: 4px;
@@ -80,7 +81,8 @@
       text-align: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       z-index: 2;
-      /* On close: slide back down first */
+      transform: translateY(0);
+      /* On close: slide cleanly back into the pocket first */
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0s;
     }
 
@@ -126,9 +128,10 @@
       clip-path: polygon(0 0, 50% 58%, 100% 0);
       border-radius: 6px 6px 0 0;
       transform-origin: top center;
+      transform: rotateX(0deg);
       z-index: 4;
       filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.14));
-      /* On close: wait for letter to tuck back inside first */
+      /* On close: fold shut after paper tucks back in */
       transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s, z-index 0s linear 0.95s;
     }
 
@@ -137,7 +140,8 @@
       position: absolute;
       left: 50%;
       top: 56%;
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
       width: 74px;
       height: 74px;
       background: none;
@@ -148,8 +152,8 @@
       -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
       animation: gentle-pulse 3.2s ease-in-out infinite;
-      /* On close: fade/scale back in after flap shuts */
-      transition: opacity 0.55s ease 1.35s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.35s;
+      /* On close: appear smoothly once flap is closed */
+      transition: opacity 0.55s ease 1.4s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.4s;
     }
 
     .wax-seal-btn:hover {
@@ -177,7 +181,7 @@
     }
 
     .envelope-stage.opening .envelope-letter-preview {
-      transform: translateY(-56%);
+      transform: translateY(-48%);
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s;
     }
 
@@ -429,7 +433,7 @@
       }, 1850);
     });
 
-    // Slow Close Sequence (~1.95s total)
+    // Slow Close Sequence (~1.95s total, zero peeking)
     closeLetterBtn.addEventListener("click", () => {
       if (isAnimating) return;
       isAnimating = true;
