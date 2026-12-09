@@ -1601,9 +1601,28 @@
         });
       });
 
-      /* --- 1. MOBILE-SAFE RANDOMIZED HANGING THREADS (photo4..photo13) --- */
+      /* --- 1. MOBILE-SAFE RANDOMIZED HANGING THREADS (photo4..photo13, NEVER BEHIND ENVELOPE) --- */
       const gallery = document.getElementById("hanging-gallery");
+      const envelopeEl = document.querySelector(".envelope");
       const allBgPhotos = allMemories.slice(3).map((m) => m.src);
+      let cachedEnvRect = null;
+
+      function getEnvelopeExclusionBox(screenW, screenH) {
+        if (envelopeEl && !envelopeStage.classList.contains("hidden")) {
+          const r = envelopeEl.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            cachedEnvRect = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+          }
+        }
+        if (cachedEnvRect) {
+          return cachedEnvRect;
+        }
+        const envW = Math.min(340, screenW - 32);
+        const envH = envW * (275 / 400);
+        const left = (screenW - envW) / 2;
+        const top = Math.max(50, (screenH - envH) / 2);
+        return { left, right: left + envW, top, bottom: top + envH };
+      }
 
       function buildRandomizedGallery() {
         gallery.innerHTML = "";
@@ -1611,70 +1630,91 @@
         const screenH = window.innerHeight;
         const isMobile = screenW <= 640;
 
+        const cardW = isMobile ? 64 : 92;
+        const cardH = isMobile ? 76 : 108;
+        const padX = isMobile ? 14 : 26;
+        const padY = isMobile ? 12 : 18;
+        const envBox = getEnvelopeExclusionBox(screenW, screenH);
+        const exclLeft = envBox.left - padX;
+        const exclRight = envBox.right + padX;
+        const exclTop = envBox.top - padY;
+        const exclBottom = envBox.bottom + padY;
+
         const shuffledPhotos = shuffle(allBgPhotos);
         const activePhotos = isMobile ? shuffledPhotos.slice(0, 5) : shuffledPhotos;
         const count = activePhotos.length;
 
-        /*
-         * MOBILE SAFE-ZONES:
-         * On phones, the centered envelope covers ~30%..65% of screenH across almost the entire width.
-         * So mobile threads use 3 staggered UPPER sky bands (4%..21%) + 2 staggered LOWER bands (68%..80%)
-         * so 5 Polaroids are 100% visible above and below the envelope while remaining asymmetric!
-         */
-        let heightTiers;
-        if (isMobile) {
-          heightTiers = shuffle([
-            rand(0.03, 0.07),
-            rand(0.10, 0.14),
-            rand(0.17, 0.22),
-            rand(0.67, 0.72),
-            rand(0.75, 0.81)
-          ]);
-        } else {
-          heightTiers = shuffle([
-            rand(0.03, 0.07),
-            rand(0.08, 0.12),
-            rand(0.10, 0.14),
-            rand(0.22, 0.29),
-            rand(0.34, 0.42),
-            rand(0.47, 0.55),
-            rand(0.63, 0.68),
-            rand(0.66, 0.72),
-            rand(0.70, 0.76),
-            rand(0.74, 0.79)
-          ]);
+        const edgePx = Math.max(cardW / 2 + 10, screenW * (isMobile ? 0.11 : 0.06));
+        const usableW = Math.max(40, screenW - edgePx * 2);
+        const stepX = count > 1 ? usableW / (count - 1) : 0;
 
-          // Keep desktop center columns clear of the envelope & wax seal
-          const marginPct = 7;
-          const step = count > 1 ? (100 - marginPct * 2) / (count - 1) : 0;
-          activePhotos.forEach((_, idx) => {
-            const colX = marginPct + step * idx;
-            const inCenter = colX > 31 && colX < 69;
-            if (inCenter && heightTiers[idx] > 0.14 && heightTiers[idx] < 0.63) {
-              const safeIdx = activePhotos.findIndex((__, j) => {
-                const jX = marginPct + step * j;
-                const jCenter = jX > 31 && jX < 69;
-                return !jCenter && (heightTiers[j] <= 0.14 || heightTiers[j] >= 0.63);
-              });
-              if (safeIdx !== -1) {
-                const tmp = heightTiers[idx];
-                heightTiers[idx] = heightTiers[safeIdx];
-                heightTiers[safeIdx] = tmp;
-              }
-            }
-          });
-        }
-
-        const marginPct = isMobile ? 12 : 7;
-        const usableSpan = 100 - marginPct * 2;
-        const step = count > 1 ? usableSpan / (count - 1) : 0;
+        // Track how many center-column cards go above vs below so they stay balanced
+        let centerAboveCount = 0;
+        let centerBelowCount = 0;
 
         activePhotos.forEach((photoSrc, idx) => {
-          const baseX = marginPct + step * idx;
-          const jitterX = rand(-2.4, 2.4);
-          const finalX = Math.min(91, Math.max(9, baseX + jitterX));
+          const baseX = edgePx + stepX * idx;
+          const jitterX = rand(-Math.min(18, stepX * 0.25), Math.min(18, stepX * 0.25));
+          let xPx = Math.min(screenW - cardW / 2 - 8, Math.max(cardW / 2 + 8, baseX + jitterX));
 
-          const threadPx = Math.max(18, Math.round(screenH * heightTiers[idx]));
+          // Avoid overlapping top-right music button if placed very high
+          const nearMusicPill = xPx + cardW / 2 > screenW - 130;
+          const minCardTop = nearMusicPill ? 62 : 42;
+          const maxCardTop = Math.max(minCardTop + 10, screenH - cardH - 12);
+
+          const overlapsX = (xPx + cardW / 2) > exclLeft && (xPx - cardW / 2) < exclRight;
+          let cardTop;
+
+          if (!overlapsX) {
+            // Side columns: free to hang at any random height
+            cardTop = rand(minCardTop, maxCardTop);
+          } else {
+            // Center columns: strictly above OR strictly below the envelope
+            const aboveMin = minCardTop;
+            const aboveMax = exclTop - cardH;
+            const canGoAbove = aboveMax >= aboveMin + 4;
+
+            const belowMin = exclBottom;
+            const belowMax = maxCardTop;
+            const canGoBelow = belowMax >= belowMin + 4;
+
+            let pickAbove = false;
+            if (canGoAbove && canGoBelow) {
+              if (centerAboveCount <= centerBelowCount) {
+                pickAbove = Math.random() < 0.65;
+              } else {
+                pickAbove = Math.random() < 0.35;
+              }
+            } else if (canGoAbove) {
+              pickAbove = true;
+            } else if (canGoBelow) {
+              pickAbove = false;
+            } else {
+              // Very short landscape viewport fallback: push to left or right side of envelope
+              const leftRoom = exclLeft - (cardW / 2 + 8);
+              const rightRoom = (screenW - cardW / 2 - 8) - exclRight;
+              if (leftRoom >= cardW / 2 || rightRoom >= cardW / 2) {
+                xPx = leftRoom >= rightRoom
+                  ? Math.max(cardW / 2 + 8, exclLeft - cardW / 2 - 4)
+                  : Math.min(screenW - cardW / 2 - 8, exclRight + cardW / 2 + 4);
+              }
+              cardTop = rand(minCardTop, maxCardTop);
+            }
+
+            if (cardTop === undefined) {
+              if (pickAbove) {
+                centerAboveCount++;
+                cardTop = rand(aboveMin, aboveMax);
+              } else {
+                centerBelowCount++;
+                cardTop = rand(belowMin, belowMax);
+              }
+            }
+          }
+
+          // .hanging-item starts at top: -8px, .mini-clip adds ~6px before .polaroid-stage
+          const threadPx = Math.max(12, Math.round(cardTop + 2));
+          const finalX = (xPx / screenW) * 100;
 
           const swayDur = rand(6.0, 9.2).toFixed(2);
           const swayDelay = (-rand(0, 9.2)).toFixed(2);
@@ -1717,7 +1757,7 @@
         });
       }
 
-      buildRandomizedGallery();
+      requestAnimationFrame(() => buildRandomizedGallery());
 
       const secretGiftBtn = document.getElementById("secret-gift-btn");
       const secretNote = document.getElementById("secret-note");
@@ -1732,22 +1772,13 @@
       });
 
       let lastGalleryW = window.innerWidth;
+      let lastGalleryH = window.innerHeight;
       window.addEventListener("resize", () => {
-        if (Math.abs(window.innerWidth - lastGalleryW) > 60) {
+        if (Math.abs(window.innerWidth - lastGalleryW) > 40 || Math.abs(window.innerHeight - lastGalleryH) > 40) {
           lastGalleryW = window.innerWidth;
+          lastGalleryH = window.innerHeight;
+          cachedEnvRect = null;
           buildRandomizedGallery();
-
-      const secretGiftBtn = document.getElementById("secret-gift-btn");
-      const secretNote = document.getElementById("secret-note");
-      secretGiftBtn.addEventListener("click", (e) => {
-        const willOpen = !secretNote.classList.contains("revealed");
-        secretNote.classList.toggle("revealed", willOpen);
-        secretGiftBtn.setAttribute("aria-expanded", String(willOpen));
-        secretGiftBtn.textContent = willOpen ? "Hide P.S." : "P.S.";
-        if (willOpen) {
-          spawnSparks(e.clientX, e.clientY, 10, ["🎁", "❤️", "✨", "❄️"]);
-        }
-      });
         }
       });
 
