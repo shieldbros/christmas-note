@@ -38,6 +38,7 @@
     html, body {
       width: 100%;
       overflow-x: hidden;
+      overflow-x: clip;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -73,37 +74,62 @@
       opacity: 0.35;
     }
 
-    /* Sway wrapper stays 2D (prevents mobile GPU nested-3D culling bug!) */
+    .thread-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .rope-thread {
+      fill: none;
+      stroke: rgba(255, 240, 220, 0.72);
+      stroke-width: 1.35;
+      stroke-linecap: round;
+    }
+
     .hanging-item {
       position: absolute;
-      top: -8px;
+      top: 0;
+      left: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       transform-origin: top center;
-      animation: thread-sway 7s ease-in-out infinite alternate;
       pointer-events: none;
+      will-change: transform;
+    }
+
+    .hanging-item.dragging {
+      z-index: 6;
     }
 
     .hanging-item .polaroid-stage {
       pointer-events: auto;
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
+    .hanging-item.dragging .polaroid-stage {
+      cursor: grabbing;
+    }
+
     .hanging-item:hover .hanging-polaroid,
-    .hanging-item:active .hanging-polaroid {
+    .hanging-item:active .hanging-polaroid,
+    .hanging-item.dragging .hanging-polaroid {
       animation-play-state: paused;
     }
 
-    .thread {
-      width: 1px;
-      flex-shrink: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(255, 240, 220, 0.2),
-        rgba(255, 240, 220, 0.8)
-      );
+    .hanging-polaroid img {
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
     }
 
     .mini-clip {
@@ -211,18 +237,22 @@
 
     /* --- LAYER 0: CUTE CHRISTMAS FAIRY LIGHTS & DECOR --- */
     .fairy-lights {
+      --bulb-glow: 1;
+      --bulb-brightness: 1;
+      --bulb-opacity-min: 0.45;
+      --bulb-opacity-max: 1;
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 46px;
+      height: 52px;
       pointer-events: none;
-      z-index: 3;
+      z-index: 20;
       display: flex;
       justify-content: space-around;
       align-items: flex-start;
       padding: 0 4%;
-      overflow: hidden;
+      overflow: visible;
       transition: opacity 0.6s ease;
     }
 
@@ -235,14 +265,38 @@
       height: 30px;
       border-bottom: 1.5px solid rgba(220, 195, 158, 0.32);
       border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .fairy-lights::after {
+      content: "";
+      position: fixed;
+      top: -40px;
+      left: 0;
+      right: 0;
+      height: 185px;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 75% 100% at 50% 0%,
+        rgba(255, 224, 150, calc(0.14 * var(--bulb-glow))) 0%,
+        rgba(255, 190, 120, calc(0.05 * var(--bulb-glow))) 48%,
+        transparent 80%
+      );
+      transition: opacity 0.35s ease;
     }
 
     .fairy-bulb {
       position: relative;
-      width: 9px;
-      height: 13px;
+      width: 10px;
+      height: 14px;
       margin-top: 9px;
       border-radius: 50% 50% 45% 45%;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      filter: brightness(var(--bulb-brightness));
+      transition: filter 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease;
       animation: bulb-twinkle 2.6s ease-in-out infinite alternate;
     }
 
@@ -258,32 +312,58 @@
       border-radius: 1px;
     }
 
+    .fairy-bulb::after {
+      content: "";
+      position: absolute;
+      inset: -12px -14px -16px -14px;
+      border-radius: 50%;
+    }
+
     .fairy-bulb.gold {
       background: #ffe08a;
-      box-shadow: 0 0 12px rgba(255, 224, 138, 0.85), 0 0 24px rgba(255, 200, 100, 0.4);
+      box-shadow:
+        0 0 calc(12px * var(--bulb-glow)) rgba(255, 224, 138, 0.9),
+        0 0 calc(26px * var(--bulb-glow)) rgba(255, 200, 100, 0.45);
     }
 
     .fairy-bulb.red {
       background: #ff6b78;
-      box-shadow: 0 0 12px rgba(255, 107, 120, 0.8), 0 0 22px rgba(200, 40, 60, 0.35);
+      box-shadow:
+        0 0 calc(12px * var(--bulb-glow)) rgba(255, 107, 120, 0.85),
+        0 0 calc(24px * var(--bulb-glow)) rgba(200, 40, 60, 0.4);
       animation-delay: -0.9s;
     }
 
     .fairy-bulb.green {
       background: #7be0a5;
-      box-shadow: 0 0 12px rgba(123, 224, 165, 0.75), 0 0 22px rgba(50, 160, 100, 0.35);
+      box-shadow:
+        0 0 calc(12px * var(--bulb-glow)) rgba(123, 224, 165, 0.8),
+        0 0 calc(24px * var(--bulb-glow)) rgba(50, 160, 100, 0.4);
       animation-delay: -1.7s;
     }
 
     .fairy-bulb.cream {
       background: #fff4dc;
-      box-shadow: 0 0 12px rgba(255, 244, 220, 0.85);
+      box-shadow:
+        0 0 calc(12px * var(--bulb-glow)) rgba(255, 244, 220, 0.9),
+        0 0 calc(22px * var(--bulb-glow)) rgba(255, 232, 185, 0.4);
       animation-delay: -2.2s;
     }
 
+    .fairy-lights[data-level="0"] .fairy-bulb {
+      animation: none;
+      opacity: 0.34;
+      box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .fairy-bulb:focus-visible {
+      outline: 2px solid rgba(255, 224, 138, 0.85);
+      outline-offset: 4px;
+    }
+
     @keyframes bulb-twinkle {
-      0%   { opacity: 0.45; transform: scale(0.92); }
-      100% { opacity: 1; transform: scale(1.06); }
+      0%   { opacity: var(--bulb-opacity-min, 0.45); transform: scale(0.92); }
+      100% { opacity: var(--bulb-opacity-max, 1); transform: scale(1.06); }
     }
 
     .christmas-decor {
@@ -295,35 +375,74 @@
       transition: opacity 0.6s ease;
     }
 
+    .christmas-decor.has-dragging {
+      z-index: 25;
+    }
+
     body.reading-letter .christmas-decor {
       opacity: 0.35;
+    }
+
+    body.reading-letter .christmas-decor.has-dragging {
+      opacity: 0.9;
     }
 
     .xmas-charm {
       position: absolute;
       opacity: 0.86;
       pointer-events: auto;
-      cursor: pointer;
-      touch-action: manipulation;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
       animation: charm-float 5.5s ease-in-out infinite alternate;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: opacity 0.2s ease;
     }
 
     .xmas-charm:hover {
       opacity: 1;
     }
 
-    .xmas-charm.popped {
-      animation: charm-pop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    .xmas-charm.dragging {
+      animation: none;
+      cursor: grabbing;
+      opacity: 1;
+      transform: scale(1.1);
+      z-index: 8;
     }
 
-    @keyframes charm-pop {
-      0%   { transform: scale(1) rotate(0deg); }
-      40%  { transform: scale(1.32) rotate(-10deg); }
-      75%  { transform: scale(0.95) rotate(6deg); }
-      100% { transform: scale(1) rotate(0deg); }
+    /* --- PHOTO-PEEKING SANTA ON LETTER PHOTOS (6-FRAME SPRITE ANIMATION) --- */
+    .photo-santa {
+      position: absolute;
+      width: 82px;
+      height: 73px;
+      left: 50%;
+      top: -70px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      background-image: url("/assets/santa-pop-sprite.png");
+      background-size: 600% 100%;
+      background-repeat: no-repeat;
+      background-position: 0% 0%;
+      filter: drop-shadow(0 3px 6px rgba(44, 26, 22, 0.22));
+      transition: opacity 0.14s ease;
+      will-change: background-position, opacity;
+    }
+
+    .photo-santa.active {
+      opacity: 1;
+    }
+
+    @media (max-width: 420px) {
+      .photo-santa {
+        width: 68px;
+        height: 60px;
+        top: -57px;
+      }
     }
 
     .xmas-charm.c1 { left: 4%; top: 13%; width: 34px; animation-delay: -0.4s; }
@@ -334,10 +453,10 @@
     .xmas-charm.c6 { right: 17%; bottom: 6%; width: 28px; animation-delay: -2.1s; }
 
     @media (max-width: 480px) {
-      .xmas-charm.c1 { left: 3%; top: 11%; width: 28px; }
-      .xmas-charm.c2 { right: 4%; top: 12%; width: 26px; }
-      .xmas-charm.c3 { left: 4%; bottom: 6%; width: 30px; }
-      .xmas-charm.c4 { right: 4%; bottom: 7%; width: 28px; }
+      .xmas-charm.c1 { left: 10px; top: max(62px, 11%); width: 32px; }
+      .xmas-charm.c2 { right: 10px; top: max(62px, 12%); width: 30px; }
+      .xmas-charm.c3 { left: 10px; bottom: 14px; width: 34px; }
+      .xmas-charm.c4 { right: 10px; bottom: 16px; width: 32px; }
       .xmas-charm.c5, .xmas-charm.c6 { display: none; }
     }
 
@@ -651,36 +770,6 @@
       display: block;
     }
 
-    .wish-toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-      transform: translate(-50%, 16px);
-      z-index: 55;
-      padding: 0.55rem 1rem;
-      border-radius: 999px;
-      border: 1px solid rgba(220, 195, 158, 0.55);
-      background: rgba(24, 9, 14, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #fff8ee;
-      font-family: "Caveat", cursive;
-      font-size: 1.25rem;
-      white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .wish-toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
     /* --- POLAROID LIGHTBOX MODAL --- */
     .lightbox {
       position: fixed;
@@ -688,6 +777,8 @@
       z-index: 50;
       display: none;
       place-items: center;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding:
         calc(1.25rem + env(safe-area-inset-top, 0px))
         calc(1rem + env(safe-area-inset-right, 0px))
@@ -805,6 +896,7 @@
       right: -14px;
       width: 40px;
       height: 40px;
+      z-index: 2;
       border-radius: 50%;
       border: 1px solid var(--gold-trim);
       background: var(--crimson);
@@ -816,6 +908,23 @@
       place-items: center;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
       touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 480px) {
+      .lightbox-close {
+        top: -10px;
+        right: -8px;
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .lightbox-frame,
+      .lightbox-frame img {
+        max-height: 54dvh;
+      }
     }
 
     /* --- INTERACTIVE SCRAPBOOK POLAROIDS --- */
@@ -1017,8 +1126,11 @@
       body {
         padding-top: calc(3.1rem + env(safe-area-inset-top, 0px));
       }
+      .paper-header {
+        margin-bottom: 1.55rem;
+      }
       .peeking-sheet {
-        inset: 4px -2px -6px 4px;
+        inset: 4px 0px -6px 3px;
         transform: rotate(1.6deg);
       }
       .scrapbook-row {
@@ -1035,6 +1147,7 @@
       .scrapbook-row.photo-left {
         grid-template-columns: 1fr;
         justify-items: center;
+        row-gap: 2.1rem;
       }
       .paper-polaroid {
         max-width: 132px;
@@ -1058,6 +1171,7 @@
     }
 
     .paper-polaroid {
+      position: relative;
       background: #ffffff;
       padding: 6px 6px 18px;
       border: 1px solid #e6dfd3;
@@ -1187,31 +1301,31 @@
 </head>
 <body>
   <!-- LAYER 0: CUTE CHRISTMAS FAIRY LIGHTS & CHARMS -->
-  <div class="fairy-lights" aria-hidden="true">
-    <span class="fairy-bulb gold"></span>
-    <span class="fairy-bulb red"></span>
-    <span class="fairy-bulb cream"></span>
-    <span class="fairy-bulb green"></span>
-    <span class="fairy-bulb gold"></span>
-    <span class="fairy-bulb red"></span>
-    <span class="fairy-bulb green"></span>
-    <span class="fairy-bulb cream"></span>
-    <span class="fairy-bulb gold"></span>
-    <span class="fairy-bulb red"></span>
+  <div id="fairy-lights" class="fairy-lights" data-level="2">
+    <span class="fairy-bulb gold" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb red" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb cream" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb green" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb gold" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb red" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb green" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb cream" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb gold" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
+    <span class="fairy-bulb red" role="button" tabindex="0" aria-label="Adjust Christmas light brightness"></span>
   </div>
 
   <div class="christmas-decor" aria-hidden="true">
     <!-- Candy Cane -->
-    <svg class="xmas-charm c1" data-wish="Sweet like a candy cane 🍬" viewBox="0 0 64 64" fill="none">
+    <svg class="xmas-charm c1" viewBox="0 0 64 64" fill="none">
       <path d="M40 54V24a10 10 0 0 0-20 0v3" stroke="#fff7ee" stroke-width="10" stroke-linecap="round"/>
       <path d="M40 54V24a10 10 0 0 0-20 0v3" stroke="#c92a37" stroke-width="10" stroke-linecap="round" stroke-dasharray="6 7"/>
     </svg>
     <!-- Hanging Star -->
-    <svg class="xmas-charm c2" data-wish="Make a Christmas wish ✨" viewBox="0 0 64 64" fill="none">
+    <svg class="xmas-charm c2" viewBox="0 0 64 64" fill="none">
       <path d="M32 8l6.8 14.2 15.6 2.1-11.4 10.9 2.8 15.5L32 43.2 18.2 50.7l2.8-15.5L9.6 24.3l15.6-2.1L32 8z" fill="#f2ca6b" stroke="#fff0c2" stroke-width="2" stroke-linejoin="round"/>
     </svg>
     <!-- Little Frosted Christmas Tree -->
-    <svg class="xmas-charm c3" data-wish="Cozy nights under the tree 🎄" viewBox="0 0 64 64" fill="none">
+    <svg class="xmas-charm c3" viewBox="0 0 64 64" fill="none">
       <rect x="28" y="48" width="8" height="10" rx="2" fill="#8b5a3c"/>
       <path d="M32 10L16 30h9L13 44h38L39 30h9L32 10z" fill="#2b5a42" stroke="#9fd8b7" stroke-width="1.6" stroke-linejoin="round"/>
       <circle cx="32" cy="9" r="3" fill="#ffe08a"/>
@@ -1220,18 +1334,18 @@
       <circle cx="24" cy="38" r="2.2" fill="#fff4dc"/>
     </svg>
     <!-- Cute Ornament Bauble -->
-    <svg class="xmas-charm c4" data-wish="You shine brighter than every ornament ❤️" viewBox="0 0 64 64" fill="none">
+    <svg class="xmas-charm c4" viewBox="0 0 64 64" fill="none">
       <rect x="27" y="10" width="10" height="6" rx="2" fill="#dcc39e"/>
       <circle cx="32" cy="36" r="18" fill="#b32432" stroke="#f3d299" stroke-width="1.8"/>
       <path d="M16 36c6 4 26 4 32 0" stroke="#f3d299" stroke-width="2" stroke-linecap="round"/>
       <circle cx="26" cy="28" r="3" fill="rgba(255,255,255,0.35)"/>
     </svg>
     <!-- Gingerbread Heart -->
-    <svg class="xmas-charm c5" data-wish="Warm hugs & sweet memories ♡" viewBox="0 0 64 64" fill="none">
+    <svg class="xmas-charm c5" viewBox="0 0 64 64" fill="none">
       <path d="M32 54S11 40.5 11 25.5C11 18.6 16.4 13 23 13c3.9 0 7.3 1.9 9 4.9 1.7-3 5.1-4.9 9-4.9 6.6 0 12 5.6 12 12.5C53 40.5 32 54 32 54z" fill="#b97848" stroke="#fff2e2" stroke-width="2.5" stroke-dasharray="4 3"/>
     </svg>
     <!-- Holly Berry Sprig -->
-    <svg class="xmas-charm c6" data-wish="Merry everything & happy always ❄️" viewBox="0 0 64 64" fill="none">
+    <svg class="xmas-charm c6" viewBox="0 0 64 64" fill="none">
       <path d="M32 34c-8-10-18-8-20-2 6 6 12 8 20 2z" fill="#2f6b4b"/>
       <path d="M32 34c8-10 18-8 20-2-6 6-12 8-20 2z" fill="#3a7d58"/>
       <circle cx="28" cy="36" r="4" fill="#d12836"/>
@@ -1334,7 +1448,7 @@
             Placeholder paragraph 1 — write about one of your favorite memories together
             and how much brighter she makes your days. ♡
           </p>
-          <div class="paper-polaroid tilt-right">
+          <div class="paper-polaroid tilt-right" data-photo-slot="1">
             <div class="photo-frame">
               <img src="photo1.jpg" alt="Our Memory ♡" decoding="async" onerror="this.parentElement.classList.add('missing')" />
             </div>
@@ -1342,7 +1456,7 @@
         </div>
 
         <div class="scrapbook-row photo-left">
-          <div class="paper-polaroid tilt-left">
+          <div class="paper-polaroid tilt-left" data-photo-slot="2">
             <div class="photo-frame">
               <img src="photo2.jpg" alt="Our Memory ♡" decoding="async" onerror="this.parentElement.classList.add('missing')" />
             </div>
@@ -1368,7 +1482,7 @@
             Placeholder paragraph 3 — write another sweet moment or Christmas wish
             that pairs right next to your third photo together. ♡
           </p>
-          <div class="paper-polaroid tilt-right">
+          <div class="paper-polaroid tilt-right" data-photo-slot="3">
             <div class="photo-frame">
               <img src="photo3.jpg" alt="Our Memory ♡" decoding="async" onerror="this.parentElement.classList.add('missing')" />
             </div>
@@ -1426,8 +1540,6 @@
     </div>
   </div>
 
-  <div id="wish-toast" class="wish-toast" role="status" aria-live="polite"></div>
-
   <script>
     window.addEventListener("DOMContentLoaded", () => {
       function rand(min, max) {
@@ -1472,30 +1584,129 @@
         }
       }
 
-      /* --- WISH TOAST & TAPPABLE CHRISTMAS CHARMS --- */
-      const wishToast = document.getElementById("wish-toast");
-      let wishTimer = null;
+      /* --- TOP CHRISTMAS LIGHTS BRIGHTNESS CONTROL --- */
+      const fairyLights = document.getElementById("fairy-lights");
 
-      function showWishToast(message) {
-        if (!wishToast || !message) return;
-        wishToast.textContent = message;
-        wishToast.classList.add("show");
-        clearTimeout(wishTimer);
-        wishTimer = setTimeout(() => {
-          wishToast.classList.remove("show");
-        }, 2300);
+      const LIGHT_LEVELS = [
+        { level: 0, glow: 0, brightness: 0.42, minOp: 0.32, maxOp: 0.32 },
+        { level: 1, glow: 0.4, brightness: 0.78, minOp: 0.28, maxOp: 0.62 },
+        { level: 2, glow: 1, brightness: 1, minOp: 0.45, maxOp: 1 },
+        { level: 3, glow: 1.65, brightness: 1.25, minOp: 0.72, maxOp: 1 },
+        { level: 4, glow: 2.35, brightness: 1.48, minOp: 0.88, maxOp: 1 }
+      ];
+      let currentLightIdx = 2;
+
+      function applyLightLevel(idx) {
+        currentLightIdx = (idx + LIGHT_LEVELS.length) % LIGHT_LEVELS.length;
+        const cfg = LIGHT_LEVELS[currentLightIdx];
+        if (!fairyLights) return;
+        fairyLights.setAttribute("data-level", String(cfg.level));
+        fairyLights.style.setProperty("--bulb-glow", String(cfg.glow));
+        fairyLights.style.setProperty("--bulb-brightness", String(cfg.brightness));
+        fairyLights.style.setProperty("--bulb-opacity-min", String(cfg.minOp));
+        fairyLights.style.setProperty("--bulb-opacity-max", String(cfg.maxOp));
       }
 
-      document.querySelectorAll(".xmas-charm").forEach((charm) => {
-        charm.addEventListener("click", (e) => {
+      applyLightLevel(currentLightIdx);
+
+      document.querySelectorAll(".fairy-bulb").forEach((bulb) => {
+        const cycleBrightness = (e) => {
           e.stopPropagation();
-          charm.classList.remove("popped");
-          void charm.offsetWidth;
-          charm.classList.add("popped");
-          spawnSparks(e.clientX, e.clientY, 7, ["✨", "🎄", "❄️", "❤️"]);
-          showWishToast(charm.getAttribute("data-wish") || "Merry Christmas ♡");
+          applyLightLevel(currentLightIdx + 1);
+        };
+        bulb.addEventListener("click", cycleBrightness);
+        bulb.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            cycleBrightness(e);
+          }
         });
       });
+
+      /* --- DRAGGABLE / MOVABLE SMALL DECORATIONS (FIX FOR SVG ELEMENTS) --- */
+      const christmasDecor = document.querySelector(".christmas-decor");
+
+      function makeDraggableDecoration(el) {
+        let activePointerId = null;
+        let startPointerX = 0;
+        let startPointerY = 0;
+        let startLeft = 0;
+        let startTop = 0;
+        let elWidth = 32;
+        let elHeight = 32;
+
+        el.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          if (activePointerId !== null) return;
+          e.stopPropagation();
+          activePointerId = e.pointerId;
+          startPointerX = e.clientX;
+          startPointerY = e.clientY;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+
+          // Clear float transform momentarily so getBoundingClientRect gives true un-animated coordinates
+          el.style.animation = "none";
+          el.style.transform = "none";
+          const rect = el.getBoundingClientRect();
+          startLeft = rect.left;
+          startTop = rect.top;
+          elWidth = rect.width || 32;
+          elHeight = rect.height || 32;
+
+          el.style.left = startLeft + "px";
+          el.style.top = startTop + "px";
+          el.style.right = "auto";
+          el.style.bottom = "auto";
+          el.style.animation = "";
+          el.style.transform = "";
+          el.dataset.dragged = "1";
+          el.classList.add("dragging");
+          if (christmasDecor) christmasDecor.classList.add("has-dragging");
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (e.pointerId !== activePointerId) return;
+          const dx = e.clientX - startPointerX;
+          const dy = e.clientY - startPointerY;
+          const maxLeft = Math.max(4, window.innerWidth - elWidth - 4);
+          const maxTop = Math.max(4, window.innerHeight - elHeight - 4);
+          const nextLeft = Math.max(4, Math.min(maxLeft, startLeft + dx));
+          const nextTop = Math.max(4, Math.min(maxTop, startTop + dy));
+          el.style.left = nextLeft + "px";
+          el.style.top = nextTop + "px";
+        });
+
+        const endDrag = (e) => {
+          if (e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          try {
+            if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) {
+              el.releasePointerCapture(e.pointerId);
+            }
+          } catch (_) {}
+          el.classList.remove("dragging");
+          if (christmasDecor) christmasDecor.classList.remove("has-dragging");
+        };
+
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+      }
+
+      function clampDraggedDecorations() {
+        document.querySelectorAll(".xmas-charm[data-dragged='1']").forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          const w = rect.width || 32;
+          const h = rect.height || 32;
+          const curLeft = parseFloat(el.style.left);
+          const curTop = parseFloat(el.style.top);
+          if (!Number.isNaN(curLeft) && !Number.isNaN(curTop)) {
+            el.style.left = Math.max(4, Math.min(Math.max(4, window.innerWidth - w - 4), curLeft)) + "px";
+            el.style.top = Math.max(4, Math.min(Math.max(4, window.innerHeight - h - 4), curTop)) + "px";
+          }
+        });
+      }
+
+      document.querySelectorAll(".xmas-charm").forEach(makeDraggableDecoration);
 
       document.body.addEventListener("click", (e) => {
         if (e.target === document.body) {
@@ -1557,16 +1768,29 @@
         renderLightboxIndex(activePhotoIndex + 1);
       });
 
-      let lbTouchX = 0;
+      let lbTouchX = null;
+      let lbTouchY = null;
       lightboxCard.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 1) {
+          lbTouchX = null;
+          lbTouchY = null;
+          return;
+        }
         lbTouchX = e.changedTouches[0].clientX;
+        lbTouchY = e.changedTouches[0].clientY;
       }, { passive: true });
 
       lightboxCard.addEventListener("touchend", (e) => {
-        if (!lbTouchX) return;
+        if (lbTouchX === null || e.touches.length > 0) {
+          lbTouchX = null;
+          lbTouchY = null;
+          return;
+        }
         const dx = e.changedTouches[0].clientX - lbTouchX;
-        lbTouchX = 0;
-        if (Math.abs(dx) > 45) {
+        const dy = e.changedTouches[0].clientY - lbTouchY;
+        lbTouchX = null;
+        lbTouchY = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           renderLightboxIndex(dx < 0 ? activePhotoIndex + 1 : activePhotoIndex - 1);
         }
       }, { passive: true });
@@ -1606,6 +1830,9 @@
       const envelopeEl = document.querySelector(".envelope");
       const allBgPhotos = allMemories.slice(3).map((m) => m.src);
       let cachedEnvRect = null;
+      let galleryPhysicsItems = [];
+      let galleryRafId = null;
+      let galleryDragBindings = [];
 
       function getEnvelopeExclusionBox(screenW, screenH) {
         if (envelopeEl && !envelopeStage.classList.contains("hidden")) {
@@ -1624,8 +1851,63 @@
         return { left, right: left + envW, top, bottom: top + envH };
       }
 
+      function runGalleryPhysics(now) {
+        for (const p of galleryPhysicsItems) {
+          if (!p.dragging) {
+            // Lower rope tension: softer spring & slower gentle left/right swing
+            const breeze = Math.sin(now * p.breezeSpeed + p.breezePhase) * 0.01;
+            const ax = -0.0068 * (p.bobX - p.anchorX) + breeze;
+            const ay = -0.0135 * (p.bobY - p.restY);
+
+            p.vx = (p.vx + ax) * 0.982;
+            p.vy = (p.vy + ay) * 0.946;
+
+            p.bobX += p.vx;
+            p.bobY += p.vy;
+          } else {
+            p.vx *= 0.82;
+            p.vy *= 0.82;
+          }
+
+          // Tilt follows rope swing angle & velocity
+          const dxFromAnchor = p.bobX - p.anchorX;
+          const ropeAngle = Math.atan2(dxFromAnchor, Math.max(24, p.bobY)) * (180 / Math.PI);
+          const tiltDeg = Math.max(-22, Math.min(22, -ropeAngle * 0.55 - p.vx * 0.6));
+
+          p.item.style.transform =
+            "translate3d(" + p.bobX.toFixed(1) + "px, " + p.bobY.toFixed(1) + "px, 0) translateX(-50%) rotate(" + tiltDeg.toFixed(2) + "deg)";
+
+          // Flexible curved quadratic Bezier rope path from top anchor to mini-clip
+          const endX = p.bobX;
+          const endY = p.bobY + 3;
+          const slackX = p.dragging ? -p.vx * 1.3 : -p.vx * 2.2;
+          const ctrlX = (p.anchorX + endX) * 0.5 + Math.max(-50, Math.min(50, slackX));
+          const ctrlY = endY * 0.52;
+          p.pathEl.setAttribute(
+            "d",
+            "M " + p.anchorX.toFixed(1) + " -4 Q " + ctrlX.toFixed(1) + " " + ctrlY.toFixed(1) + " " + endX.toFixed(1) + " " + endY.toFixed(1)
+          );
+        }
+
+        galleryRafId = requestAnimationFrame(runGalleryPhysics);
+      }
+
       function buildRandomizedGallery() {
+        if (galleryRafId !== null) {
+          cancelAnimationFrame(galleryRafId);
+          galleryRafId = null;
+        }
+        for (const unbind of galleryDragBindings) unbind();
+        galleryDragBindings = [];
+        galleryPhysicsItems = [];
         gallery.innerHTML = "";
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const threadLayer = document.createElementNS(svgNS, "svg");
+        threadLayer.setAttribute("class", "thread-layer");
+        threadLayer.setAttribute("aria-hidden", "true");
+        gallery.appendChild(threadLayer);
+
         const screenW = window.innerWidth;
         const screenH = window.innerHeight;
         const isMobile = screenW <= 640;
@@ -1648,7 +1930,6 @@
         const usableW = Math.max(40, screenW - edgePx * 2);
         const stepX = count > 1 ? usableW / (count - 1) : 0;
 
-        // Track how many center-column cards go above vs below so they stay balanced
         let centerAboveCount = 0;
         let centerBelowCount = 0;
 
@@ -1657,7 +1938,6 @@
           const jitterX = rand(-Math.min(18, stepX * 0.25), Math.min(18, stepX * 0.25));
           let xPx = Math.min(screenW - cardW / 2 - 8, Math.max(cardW / 2 + 8, baseX + jitterX));
 
-          // Avoid overlapping top-right music button if placed very high
           const nearMusicPill = xPx + cardW / 2 > screenW - 130;
           const minCardTop = nearMusicPill ? 62 : 42;
           const maxCardTop = Math.max(minCardTop + 10, screenH - cardH - 12);
@@ -1666,10 +1946,8 @@
           let cardTop;
 
           if (!overlapsX) {
-            // Side columns: free to hang at any random height
             cardTop = rand(minCardTop, maxCardTop);
           } else {
-            // Center columns: strictly above OR strictly below the envelope
             const aboveMin = minCardTop;
             const aboveMax = exclTop - cardH;
             const canGoAbove = aboveMax >= aboveMin + 4;
@@ -1690,7 +1968,6 @@
             } else if (canGoBelow) {
               pickAbove = false;
             } else {
-              // Very short landscape viewport fallback: push to left or right side of envelope
               const leftRoom = exclLeft - (cardW / 2 + 8);
               const rightRoom = (screenW - cardW / 2 - 8) - exclRight;
               if (leftRoom >= cardW / 2 || rightRoom >= cardW / 2) {
@@ -1712,24 +1989,18 @@
             }
           }
 
-          // .hanging-item starts at top: -8px, .mini-clip adds ~6px before .polaroid-stage
-          const threadPx = Math.max(12, Math.round(cardTop + 2));
-          const finalX = (xPx / screenW) * 100;
-
-          const swayDur = rand(6.0, 9.2).toFixed(2);
-          const swayDelay = (-rand(0, 9.2)).toFixed(2);
+          const restY = Math.max(24, Math.round(cardTop));
           const spinDur = rand(11.0, 17.0).toFixed(2);
           const spinDelay = (-rand(0, 17.0)).toFixed(2);
           const spinDir = Math.random() < 0.5 ? "normal" : "reverse";
 
+          const pathEl = document.createElementNS(svgNS, "path");
+          pathEl.setAttribute("class", "rope-thread");
+          threadLayer.appendChild(pathEl);
+
           const item = document.createElement("div");
           item.className = "hanging-item";
-          item.style.left = finalX.toFixed(2) + "%";
-          item.style.animationDuration = swayDur + "s";
-          item.style.animationDelay = swayDelay + "s";
-
           item.innerHTML =
-            '<div class="thread" style="height:' + threadPx + 'px;"></div>' +
             '<div class="mini-clip"></div>' +
             '<div class="polaroid-stage">' +
               '<div class="hanging-polaroid" style="animation-duration:' + spinDur + 's; animation-delay:' + spinDelay + 's; animation-direction:' + spinDir + ';">' +
@@ -1746,15 +2017,118 @@
           const itemImg = item.querySelector("img");
           wirePhotoFallback(itemImg);
 
+          const physics = {
+            item,
+            pathEl,
+            anchorX: xPx,
+            restY,
+            bobX: xPx,
+            bobY: restY,
+            vx: 0,
+            vy: 0,
+            dragging: false,
+            breezePhase: rand(0, Math.PI * 2),
+            breezeSpeed: rand(0.0008, 0.0014)
+          };
+          galleryPhysicsItems.push(physics);
+
           const stage = item.querySelector(".polaroid-stage");
-          stage.addEventListener("click", (e) => {
-            e.stopPropagation();
+          let dragPointerId = null;
+          let dragStartX = 0;
+          let dragStartY = 0;
+          let dragOriginBobX = 0;
+          let dragOriginBobY = 0;
+          let prevBobX = 0;
+          let prevBobY = 0;
+          let moveThreshold = 8;
+          let hasMoved = false;
+          let suppressNextClick = false;
+
+          const openStageLightbox = (cx, cy) => {
             if (!itemImg.parentElement.classList.contains("missing")) {
-              spawnSparks(e.clientX, e.clientY, 5, ["✨", "♡"]);
+              spawnSparks(cx, cy, 5, ["✨", "♡"]);
               openLightbox(photoSrc, "Our Memory ♡");
             }
+          };
+
+          stage.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 && e.pointerType === "mouse") return;
+            if (dragPointerId !== null) return;
+            e.stopPropagation();
+            dragPointerId = e.pointerId;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragOriginBobX = physics.bobX;
+            dragOriginBobY = physics.bobY;
+            prevBobX = physics.bobX;
+            prevBobY = physics.bobY;
+            moveThreshold = e.pointerType === "mouse" ? 5 : 9;
+            hasMoved = false;
+            try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+
+          const onPointerMove = (e) => {
+            if (e.pointerId !== dragPointerId) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            if (!hasMoved && Math.hypot(dx, dy) >= moveThreshold) {
+              hasMoved = true;
+              physics.dragging = true;
+              item.classList.add("dragging");
+            }
+            if (!hasMoved) return;
+
+            const minX = cardW / 2 + 8;
+            const maxX = Math.max(minX, window.innerWidth - cardW / 2 - 8);
+            const nextX = Math.max(minX, Math.min(maxX, dragOriginBobX + dx));
+            const maxY = Math.max(24, window.innerHeight - cardH - 8);
+            const nextY = Math.max(20, Math.min(maxY, dragOriginBobY + dy));
+
+            physics.vx = Math.max(-11, Math.min(11, (nextX - prevBobX) * 0.36));
+            physics.vy = Math.max(-11, Math.min(11, (nextY - prevBobY) * 0.36));
+            prevBobX = nextX;
+            prevBobY = nextY;
+            physics.bobX = nextX;
+            physics.bobY = nextY;
+          };
+
+          const endPolaroidDrag = (e) => {
+            if (e.pointerId !== dragPointerId) return;
+            dragPointerId = null;
+            physics.dragging = false;
+            item.classList.remove("dragging");
+            try {
+              if (stage.hasPointerCapture && stage.hasPointerCapture(e.pointerId)) {
+                stage.releasePointerCapture(e.pointerId);
+              }
+            } catch (_) {}
+            if (hasMoved) {
+              suppressNextClick = true;
+              setTimeout(() => { suppressNextClick = false; }, 120);
+            } else if (e.type === "pointerup") {
+              suppressNextClick = true;
+              setTimeout(() => { suppressNextClick = false; }, 350);
+              openStageLightbox(e.clientX, e.clientY);
+            }
+          };
+
+          window.addEventListener("pointermove", onPointerMove);
+          window.addEventListener("pointerup", endPolaroidDrag);
+          window.addEventListener("pointercancel", endPolaroidDrag);
+          galleryDragBindings.push(() => {
+            window.removeEventListener("pointermove", onPointerMove);
+            window.removeEventListener("pointerup", endPolaroidDrag);
+            window.removeEventListener("pointercancel", endPolaroidDrag);
+          });
+
+          stage.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (suppressNextClick) return;
+            openStageLightbox(e.clientX, e.clientY);
           });
         });
+
+        galleryRafId = requestAnimationFrame(runGalleryPhysics);
       }
 
       requestAnimationFrame(() => buildRandomizedGallery());
@@ -1774,12 +2148,16 @@
       let lastGalleryW = window.innerWidth;
       let lastGalleryH = window.innerHeight;
       window.addEventListener("resize", () => {
-        if (Math.abs(window.innerWidth - lastGalleryW) > 40 || Math.abs(window.innerHeight - lastGalleryH) > 40) {
+        const widthChanged = Math.abs(window.innerWidth - lastGalleryW) > 40;
+        const heightChanged = Math.abs(window.innerHeight - lastGalleryH) > 160;
+        const isTyping = document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName);
+        if (widthChanged || (heightChanged && !isTyping)) {
           lastGalleryW = window.innerWidth;
           lastGalleryH = window.innerHeight;
           cachedEnvRect = null;
           buildRandomizedGallery();
         }
+        clampDraggedDecorations();
       });
 
       /* --- 2. GENTLE 60FPS SNOWFALL --- */
@@ -1796,6 +2174,15 @@
           pointerX = e.clientX;
           pointerY = e.clientY;
         }, { passive: true });
+
+        const clearTouchSnowPointer = (e) => {
+          if (e.pointerType !== "mouse") {
+            pointerX = -9999;
+            pointerY = -9999;
+          }
+        };
+        window.addEventListener("pointerup", clearTouchSnowPointer, { passive: true });
+        window.addEventListener("pointercancel", clearTouchSnowPointer, { passive: true });
 
         window.addEventListener("pointerleave", () => {
           pointerX = -9999;
@@ -2064,7 +2451,136 @@
       let isAnimating = false;
       let currentPage = 1;
 
+      /* --- PHOTO-PEEKING SANTA ON LETTER PAPER (PAGE 1 ONLY, 6-FRAME PIXEL SPRITE ANIMATION) --- */
+      const photoPolaroids = [
+        document.querySelector('[data-photo-slot="1"]'),
+        document.querySelector('[data-photo-slot="2"]')
+      ].filter(Boolean);
+
+      const photoSantaEl = document.createElement("div");
+      photoSantaEl.className = "photo-santa";
+      photoSantaEl.setAttribute("aria-hidden", "true");
+
+      // Preload sprite sheet for zero-lag playback
+      const spritePreload = new Image();
+      spritePreload.src = "/assets/santa-pop-sprite.png";
+
+      // Frame indices 0..5 correspond to Frame 1..Frame 6:
+      // 0: peeking eyes, 1: head up, 2: torso/hand gripping ledge,
+      // 3: full up smiling, 4: wave left, 5: wave right
+      const SANTA_SEQUENCE = [
+        { frame: 0, ms: 90 },
+        { frame: 1, ms: 90 },
+        { frame: 2, ms: 110 },
+        { frame: 3, ms: 150 },
+        { frame: 4, ms: 170 },
+        { frame: 3, ms: 130 },
+        { frame: 5, ms: 170 },
+        { frame: 3, ms: 130 },
+        { frame: 4, ms: 170 },
+        { frame: 3, ms: 130 },
+        { frame: 5, ms: 170 },
+        { frame: 3, ms: 130 },
+        { frame: 4, ms: 170 },
+        { frame: 3, ms: 130 },
+        { frame: 5, ms: 170 },
+        { frame: 3, ms: 150 },
+        { frame: 2, ms: 105 },
+        { frame: 1, ms: 90 },
+        { frame: 0, ms: 100 }
+      ];
+
+      let santaActive = false;
+      let santaTimer = null;
+      let santaFrameTimer = null;
+      let santaDetachTimer = null;
+      let lastPhotoSlot = -1;
+
+      function setSantaFrame(frameIdx) {
+        photoSantaEl.style.backgroundPosition = `${frameIdx * 20}% 0%`;
+      }
+
+      function cancelPhotoSanta() {
+        clearTimeout(santaTimer);
+        clearTimeout(santaFrameTimer);
+        clearTimeout(santaDetachTimer);
+        photoSantaEl.classList.remove("active");
+        setSantaFrame(0);
+        if (photoSantaEl.parentElement) {
+          photoSantaEl.remove();
+        }
+        santaActive = false;
+      }
+
+      function scheduleNextSanta(minMs, maxMs) {
+        clearTimeout(santaTimer);
+        if (currentPage !== 1 || !page1.classList.contains("active")) return;
+        const waitMs = rand(minMs ?? 2400, maxMs ?? 4200);
+        santaTimer = setTimeout(() => {
+          if (santaActive) return;
+          if (!letterStack.classList.contains("visible")) return;
+          if (currentPage !== 1 || !page1.classList.contains("active")) return;
+          startPhotoSanta();
+        }, waitMs);
+      }
+
+      function startPhotoSanta() {
+        if (santaActive) return false;
+        if (!letterStack.classList.contains("visible")) return false;
+        if (currentPage !== 1 || !page1.classList.contains("active")) return false;
+
+        // Visible polaroid slots on Page 1 only (photo 1 & 2)
+        const visiblePolaroids = photoPolaroids.filter((el) => {
+          const section = el.closest("#page-1");
+          return section && section.classList.contains("active");
+        });
+        if (!visiblePolaroids.length) return false;
+
+        // Randomly pick among visible photos (avoiding repeating the exact same slot back-to-back if >1)
+        let pool = visiblePolaroids;
+        if (visiblePolaroids.length > 1) {
+          const filtered = visiblePolaroids.filter((el) => Number(el.dataset.photoSlot) !== lastPhotoSlot);
+          if (filtered.length) pool = filtered;
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        lastPhotoSlot = Number(chosen.dataset.photoSlot);
+
+        santaActive = true;
+        clearTimeout(santaFrameTimer);
+        clearTimeout(santaDetachTimer);
+
+        setSantaFrame(0);
+        photoSantaEl.classList.remove("active");
+        chosen.appendChild(photoSantaEl);
+
+        let stepIdx = 0;
+        function playStep() {
+          if (!santaActive) return;
+          if (stepIdx >= SANTA_SEQUENCE.length) {
+            photoSantaEl.classList.remove("active");
+            santaDetachTimer = setTimeout(() => {
+              if (photoSantaEl.parentElement) photoSantaEl.remove();
+              santaActive = false;
+              scheduleNextSanta(2400, 4200);
+            }, 150);
+            return;
+          }
+          const step = SANTA_SEQUENCE[stepIdx++];
+          setSantaFrame(step.frame);
+          if (stepIdx === 1) {
+            requestAnimationFrame(() => {
+              if (santaActive) photoSantaEl.classList.add("active");
+            });
+          }
+          santaFrameTimer = setTimeout(playStep, step.ms);
+        }
+
+        playStep();
+        return true;
+      }
+
       function showPage(pageNumber) {
+        cancelPhotoSanta();
         currentPage = pageNumber;
         letterCard.classList.remove("flipping");
         void letterCard.offsetWidth;
@@ -2080,6 +2596,10 @@
           pageIndicator.textContent = "Page 2 of 2";
         }
 
+        if (pageNumber === 1 && letterStack.classList.contains("visible") && !santaActive) {
+          scheduleNextSanta(700, 1150);
+        }
+
         if (window.innerWidth <= 640) {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -2090,27 +2610,35 @@
       peekingSheet.addEventListener("click", () => showPage(currentPage === 1 ? 2 : 1));
 
       /* --- MOBILE SWIPE TO FLIP PAGES --- */
-      let touchStartX = 0;
-      let touchStartY = 0;
+      let touchStartX = null;
+      let touchStartY = null;
       letterCard.addEventListener("touchstart", (e) => {
-        if (e.target.closest("textarea, button, .paper-polaroid")) return;
+        if (e.touches.length > 1 || e.target.closest("textarea, input, button, a, label, .paper-polaroid, .gift-btn, .secret-note")) {
+          touchStartX = null;
+          touchStartY = null;
+          return;
+        }
         touchStartX = e.changedTouches[0].clientX;
         touchStartY = e.changedTouches[0].clientY;
       }, { passive: true });
 
       letterCard.addEventListener("touchend", (e) => {
-        if (!touchStartX) return;
+        if (touchStartX === null || e.touches.length > 0) {
+          touchStartX = null;
+          touchStartY = null;
+          return;
+        }
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
-        touchStartX = 0;
-        touchStartY = 0;
+        touchStartX = null;
+        touchStartY = null;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           if (dx < 0 && currentPage === 1) showPage(2);
           if (dx > 0 && currentPage === 2) showPage(1);
         }
       }, { passive: true });
 
-      waxSealBtn.addEventListener("click", async (e) => {
+      waxSealBtn.addEventListener("click", () => {
         if (isAnimating) return;
         isAnimating = true;
 
@@ -2122,20 +2650,16 @@
           ["❤️", "✨", "♡", "🎄"]
         );
 
-        try {
-          await playSongWithRoomEffect();
-        } catch (err) {
-          // Ignore browser audio restriction if any
-        }
+        playSongWithRoomEffect().catch(() => {});
 
         envelopeStage.classList.remove("idle");
         envelopeStage.classList.add("opening");
 
         setTimeout(() => {
-          showPage(1);
           envelopeStage.classList.add("hidden");
           letterStack.classList.add("visible");
           document.body.classList.add("reading-letter");
+          showPage(1);
           isAnimating = false;
         }, 1850);
       });
@@ -2144,6 +2668,7 @@
         if (isAnimating) return;
         isAnimating = true;
 
+        cancelPhotoSanta();
         document.body.classList.remove("reading-letter");
         letterStack.classList.remove("visible");
         envelopeStage.classList.remove("hidden");
